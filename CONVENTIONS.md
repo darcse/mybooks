@@ -72,7 +72,10 @@ mybooks/
 │   ├── middleware.ts
 │   └── proxy.ts
 ├── feature_list/                     # BOOK, BUG, COMICS, PHOTOBOOK, SETUP, UX (.json)
+├── stacks/                           # tailwind, supabase, ai-api 스택 규칙
 ├── docs/tasks/                       # 지난 TASK.json 보관
+├── docs/sql/                         # 실행한 SQL 전문
+├── docs/research/                    # 조사 문서 (yes24-api.md)
 ├── TASK.json                         # 현재 작업 지시 1건
 ├── AGENTS.md, CLAUDE.md, HARNESS.md, CONVENTIONS.md
 └── DESIGN.md
@@ -175,7 +178,7 @@ YES24_API_KEY=
 
 - Claude·Gemini API 호출은 반드시 try/catch로 감싼다
 - 하이라이트 AI 해설(Claude)은 `book_highlights.ai_explanation`에 저장하고 재생성·삭제를 지원한다
-- `withRetry` 헬퍼로 429 에러 처리 (retry delay는 에러 메시지에서 파싱)
+- `withRetry` 헬퍼로 429/503 에러 처리 (retry delay는 에러 메시지에서 파싱)
 - AI 편향 방지: 후보 아이템 전달 전 random shuffle + slice 적용
 - 응답 JSON이 markdown 코드블록으로 감싸진 경우 파싱 전 제거
 
