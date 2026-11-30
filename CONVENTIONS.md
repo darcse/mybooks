@@ -21,6 +21,12 @@
 
 ---
 
+## 적용 스택 규칙
+
+stacks/tailwind.md, stacks/supabase.md, stacks/ai-api.md
+
+---
+
 ## 폴더 구조
 
 라우트별 `_components/` 패턴을 쓴다. 해당 라우트 전용 컴포넌트는 그 라우트의 `_components/`에 둔다.
@@ -99,6 +105,14 @@ mybooks/
 ### 공용 요소 변경 주의
 
 `auth.users`, user_id 기반 RLS, `monthly_review_comments`를 바꿀 때는 myaudio에 영향이 없는지 먼저 확인한다. 영향이 있으면 구현하지 말고 TASK.json result에 보고한다.
+
+---
+
+## 프로젝트 규칙
+
+- `claude-progress.txt`·`Codex-progress.txt`는 레거시 파일이다 — 읽지도 갱신하지도 않는다. 작업 기록은 TASK.json의 result에만 남긴다.
+- 같은 Supabase 인스턴스를 쓰는 myaudio 전용 테이블·버킷은 건드리지 않는다 (목록은 이 문서 참조). 공용 요소(auth.users, RLS, monthly_review_comments) 변경이 필요하면 구현하지 말고 `result`에 보고한다.
+- SQL은 플래너가 직접 실행한다. 데이터를 바꾸는 SQL은 실행 전 백업을 받고, 실행한 SQL은 `docs/sql/`에 저장한다. DROP 등 파괴적 SQL은 JW 확인 후 실행한다.
 
 ---
 
