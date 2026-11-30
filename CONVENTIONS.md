@@ -27,6 +27,12 @@ stacks/tailwind.md, stacks/supabase.md, stacks/ai-api.md
 
 ---
 
+## 커밋 경로
+
+챗 모드에서 auto_commit 시 git add 대상: src (docs, feature_list, TASK.json은 항상 포함)
+
+---
+
 ## 폴더 구조
 
 라우트별 `_components/` 패턴을 쓴다. 해당 라우트 전용 컴포넌트는 그 라우트의 `_components/`에 둔다.
