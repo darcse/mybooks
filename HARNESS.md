@@ -22,7 +22,7 @@
 - feature_list `category`: 기능 카테고리 소문자(`setup`, `book` 등). 버그는 `bug` 카테고리에 `BUG-001` 형식 id로 플래너가 추가한다. 항목 삭제 금지는 BUG에도 적용한다
 - TASK.json `reason`: 변경 사유. `new`·`bug`·`spec-change`(요구 변경)·`rework`(우리 쪽 재작업)·`unknown`. 플래너가 TASK 작성 시 정한다. standard 프로젝트에서 필수
 - TASK.json `origin`: 요청·피드백 출처 한 줄(선택)
-- TASK.json `review`: `none`(기본)·`codex`·`antigravity`. `none`이 아니면 "검수 단계"를 따른다
+- TASK.json `review`: `none`·`codex`·`antigravity`. 플래너가 TASK마다 판단해 적는다. 템플릿 기본값은 빈 값이며, 빈 채로 두면 훅이 경고한다. `none`이 아니면 "검수 단계"를 따른다
 - BUG 항목(standard, 새 BUG부터): `cause`(`rule-missing`·`spec-change`·`impl-error`·`env-or-platform`·`unknown`), `same_as`(선택, 같은 원인의 선행 BUG id), `found_via`(선택, `jw`·`agent-result`·`regression`·`client`). 확신이 없으면 `unknown`을 쓰고 플래너가 검토 때 보정한다
 
 ---
