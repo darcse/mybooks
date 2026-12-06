@@ -27,6 +27,12 @@ stacks/tailwind.md, stacks/supabase.md, stacks/ai-api.md
 
 ---
 
+## 영역
+
+영역: 개인
+
+---
+
 ## 회고 등급
 
 회고 등급: standard
