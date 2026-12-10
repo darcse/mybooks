@@ -202,3 +202,43 @@
     width: 33.333%;
   }
 }
+
+.categoryHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.categoryToggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  flex-shrink: 0;
+  border: 0;
+  background: transparent;
+  color: var(--mute);
+  cursor: pointer;
+}
+
+@media (max-width: 767px) {
+  .categoryGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .categoryHeaderClosed {
+    margin-bottom: 0;
+  }
+
+  .categoryBodyClosed {
+    display: none;
+  }
+}
+
+@media (min-width: 768px) {
+  .categoryToggle {
+    display: none;
+  }
+}

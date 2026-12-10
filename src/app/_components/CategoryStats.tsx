@@ -2,6 +2,7 @@ import type { CSSProperties } from 'react';
 import Link from 'next/link';
 import { LayoutGrid, Package } from 'lucide-react';
 import { createClient } from '@/lib/supabase/server';
+import { CategoryStatsCollapse } from './CategoryStatsCollapse';
 import { BOOK_CATEGORY_ICON } from './_dashboardIcons';
 import { buildSortedBookCategories } from './_utils';
 import layout from './DashboardLayout.module.css';
@@ -50,7 +51,8 @@ export async function CategoryStats() {
 
   return (
     <div className={layout.summaryCard}>
-      <div className={layout.summaryCardHeader}>
+      <CategoryStatsCollapse
+        title={
         <Link
           href="/books?ownership=보유중"
           className="inline-flex min-w-0 items-center rounded-sm transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-blue)]/40"
@@ -59,7 +61,8 @@ export async function CategoryStats() {
             <LayoutGrid className="size-4 shrink-0 text-mute" strokeWidth={1.5} /> 카테고리 분포
           </h2>
         </Link>
-      </div>
+        }
+      >
       {sortedCategories.length === 0 ? (
         <p className="text-sm text-mute">보유 중인 도서가 없습니다.</p>
       ) : (
@@ -85,6 +88,7 @@ export async function CategoryStats() {
           </div>
         </div>
       )}
+      </CategoryStatsCollapse>
     </div>
   );
 }
