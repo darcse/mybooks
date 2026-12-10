@@ -86,7 +86,7 @@ export function DashboardTimelessSection() {
                     <img src={book.cover_image_url} alt="표지" className={styles.cover} />
                   ) : (
                     <div className={styles.coverFallback}>
-                      <User className="size-12 text-white/30" strokeWidth={1.5} aria-hidden />
+                      <User className="size-12 text-ash" strokeWidth={1.5} aria-hidden />
                     </div>
                   )}
                 </div>

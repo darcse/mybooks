@@ -80,7 +80,7 @@ mybooks/
 │   ├── lib/
 │   │   ├── supabase/client.ts, server.ts
 │   │   ├── yes24.ts, anthropic.ts, gemini.ts
-│   │   └── theme.ts, format.ts
+│   │   └── format.ts
 │   ├── middleware.ts
 │   └── proxy.ts
 ├── feature_list/                     # BOOK, BUG, COMICS, PHOTOBOOK, SETUP, UX (.json)
@@ -196,40 +196,37 @@ YES24_API_KEY=
 
 ---
 
-## 디자인 시스템 — Raycast Style
+## 디자인 시스템 — Anthropic 라이트 (D-001)
 
-mybooks는 Raycast 마케팅 사이트 디자인 언어를 기반으로 하되, 라이트/다크/자동 테마 토글을 지원한다.
-상세 토큰·컴포넌트·반응형 규칙은 루트의 **DESIGN.md** 를 우선 참조한다.
+mybooks는 라이트 단일 테마다(다크모드·테마 토글 없음). 디자인 기준은 루트 **DESIGN.md**(디자인 라이브러리 anthropic 복사본, 하단 '프로젝트 적용 메모' 포함)를 우선 참조한다.
+아래 컴포넌트 규칙 중 Raycast 시절의 흰색 CTA·radius 등은 화면별 적용 TASK에서 DESIGN.md 기준으로 바꾸기 전까지 현행 코드 기준이다.
 
-### 색상 토큰
+### 색상 토큰 (src/app/globals.css :root)
 
 ```css
---canvas:          #07080a;   /* 최하단 배경 */
---surface:         #0d0d0d;   /* 기본 카드 배경 */
---surface-elevated:#101111;   /* 한 단계 높은 카드 */
---surface-card:    #121212;   /* 가장 높은 표면 */
---hairline:        #242728;   /* 1px 테두리 */
---hairline-soft:   rgba(255,255,255,0.08);
---hairline-strong: rgba(255,255,255,0.16);
---ink:             #f4f4f6;   /* 헤딩 텍스트 */
---body:            #cdcdcd;   /* 본문 텍스트 */
---mute:            #9c9c9d;   /* 보조 텍스트 */
---ash:             #6a6b6c;   /* 비활성 텍스트 */
---primary:         #ffffff;   /* CTA 버튼 배경 */
---on-primary:      #000000;   /* CTA 버튼 텍스트 */
---accent-blue:     #57c1ff;
---accent-green:    #59d499;
---accent-red:      #ff6161;
---accent-yellow:   #ffc533;
+--canvas:          #faf9f5;   /* 최하단 배경 */
+--surface:         #f5f4ed;   /* 기본 카드 배경 */
+--surface-elevated:#f5f4ed;
+--surface-card:    #f5f4ed;
+--hairline:        #dedcd1;   /* 1px 테두리 */
+--hairline-soft:   rgba(20,20,19,0.06);
+--hairline-strong: #c2c0b6;
+--ink:             #141413;   /* 헤딩 텍스트 */
+--body:            #30302e;   /* 본문 텍스트 */
+--mute:            #5e5d59;   /* 보조 텍스트 */
+--ash:             #87867f;   /* 비활성 텍스트 */
+--primary:         #141413;   /* CTA 버튼 배경 */
+--on-primary:      #faf9f5;   /* CTA 버튼 텍스트 */
+--accent-blue:     #1f5f8b;
+--accent-green:    #2d6b40;
+--accent-red:      #a33b32;
+--accent-yellow:   #7a5d10;
 ```
 
 ### 테마
 
-- 라이트/다크/자동 3가지 모드 지원
-- `localStorage`의 `theme-mode` 값으로 관리 (`light` / `dark` / `auto`)
-- 다크 토큰: Raycast 팔레트 그대로 사용
-- 라이트 토큰: mylibrary 라이트 모드 기준으로 정의
-- `<html>` 태그에 `data-theme` 또는 `class="dark"` 방식으로 적용
+- 라이트 전용. `theme-mode`·`prefers-color-scheme` 분기와 `dark:` 접두를 쓰지 않는다
+- 서체: 본문·UI는 Inter, 세리프(Noto Serif KR)는 책 제목·모달 제목 등 일부에만(적용은 후속 TASK)
 
 - **elevation은 배경색으로만** — drop shadow 절대 사용 금지
   - 페이지 배경: `--canvas`
@@ -241,7 +238,7 @@ mybooks는 Raycast 마케팅 사이트 디자인 언어를 기반으로 하되, 
 - **Inter ss03 필수** — `font-feature-settings: "calt", "kern", "liga", "ss03"` body에 전역 적용
 - **border-radius** — 카드 6px, 버튼 9999px(pill), 인풋 8px
 - **카드 패딩** — 16px (일반) / 24px (feature 카드), 32px 이상 금지
-- 다크모드 차트: Recharts 대신 SVG + CSS 변수 사용
+- 차트: Recharts 대신 SVG + CSS 변수 사용
 - 커스텀 클래스: `@layer utilities` 필수 (Tailwind v4)
 
 ---

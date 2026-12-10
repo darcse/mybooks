@@ -1,0 +1,28 @@
+{
+  "id": "T-015",
+  "reason": "bug",
+  "origin": "JW 요청 2026-12-10: Collection 영문으로 다 바꿔. DB 조회 결과 books.status는 영문 'Collection' 2건뿐이고 '컬렉션'은 0건. T-014가 저장값을 '컬렉션'으로 바꾼 것이 원인",
+  "review": "none",
+  "feature_id": "BUG-007",
+  "goal": "도서 status의 Collection 값을 영문 'Collection'으로 통일한다. DB에는 이미 영문 'Collection'만 있으므로 코드의 한글 '컬렉션' 비교·저장을 모두 영문으로 바꾼다.",
+  "context": "DB(books.status) 분포: 읽기 전 208, 완독 186, 읽는 중 3, Collection 2, '컬렉션' 0건. 그런데 코드는 '컬렉션'을 기준으로 비교하고, T-014에서 actions.ts buildBookRow가 저장 시 'Collection'을 '컬렉션'으로 변환하도록 바뀌었다. 이대로면 새로 Collection을 저장하면 DB에 한글 값이 생겨 기존 2건과 값이 갈린다.\n\n바꿀 곳(src 안에서 grep '컬렉션'으로 status 비교·저장하는 모든 곳. '독서·컬렉션' 같은 문구는 제외):\n- src/app/books/actions.ts buildBookRow: status는 변환 없이 bookData.status 그대로 저장. finished_at은 status가 'Collection'이면 null.\n- src/app/books/_components/BookList.tsx (약 242, 326줄): book.status === '컬렉션' ? 'Collection' : book.status 를 book.status 로 단순화.\n- src/app/books/_components/BookForm.tsx (약 64줄): isCollection은 formData.status === 'Collection'만 판단.\n- src/app/books/_components/BooksLibraryContent.tsx (약 392줄): book.status === '컬렉션' 를 'Collection'으로.\n- src/app/books/_components/BookDetailModal.tsx (약 562줄): status === '컬렉션' 를 'Collection'으로.\n- src/app/books/highlights/_components/HighlightBookCards.tsx (약 27줄), BookHighlightsPageContent.tsx (약 136줄): 같은 방식.\n- photobook·comics는 변경하지 않는다(별도 도메인). 한글 '컬렉션'을 레거시로 받아주는 분기는 남기지 않는다.\n최소 수정, 주석 추가 금지, 전체 재작성 금지. 변경 후 src에서 status 비교에 쓰는 '컬렉션'이 books 영역에 남지 않아야 한다.",
+  "scope": {
+    "in": [
+      "src/app/books 아래 위 목록의 파일"
+    ],
+    "out": [
+      "DB 데이터·스키마·SQL",
+      "photobook·comics",
+      "'독서·컬렉션' 등 문구",
+      "git add/commit/push, dev 서버·build·브라우저"
+    ]
+  },
+  "done": [
+    "books 영역 src에 status 비교·저장용 '컬렉션'이 남지 않고 모두 'Collection'이다",
+    "BookForm 저장 시 Collection 체크 상태가 status='Collection'으로 저장되고 finished_at은 null이다",
+    "기존 동작(필터·표시·수정 폼 체크박스·조회 모달 텍스트)은 그대로다",
+    "npx tsc --noEmit과 npm run lint 통과(에러 0)"
+  ],
+  "status": "done",
+  "result": "변경 요약: books 영역의 status 비교·저장을 영문 'Collection'으로 통일했다. actions.ts buildBookRow는 status를 변환 없이 bookData.status 그대로 저장하고, finished_at은 status가 'Collection'일 때 null이다. BookForm의 isCollection은 formData.status === 'Collection'만 본다. BookList는 '컬렉션'→'Collection' 표시 변환을 없애고 book.status를 그대로 쓴다. BooksLibraryContent 필터, BookDetailModal 조회 텍스트, HighlightBookCards 필터, BookHighlightsPageContent 표시의 '컬렉션' 비교를 'Collection'으로 바꿨다. 한글 '컬렉션' 레거시 분기는 남기지 않았다.\n\n건너뛴 항목: photobook·comics, '독서·컬렉션' 문구, DB 데이터·스키마·SQL, git add/commit/push, 개발 서버·build·브라우저는 scope.out이라 변경하지 않았다. feature_list passes도 변경하지 않았다. 브라우저 동작 확인은 규칙상 하지 않았고 JW 수동 확인이 필요하다.\n\n검증: src/app/books에서 status 비교·저장용 '컬렉션'이 남아 있지 않음을 grep으로 확인했다. 남은 '컬렉션'은 archive·monthly-review의 '독서·컬렉션' 문구와 photobook/utils.ts뿐이다. npx tsc --noEmit 통과(에러 0). npm run lint 통과(에러 0, 기존 경고 18건).\n\ngit diff --stat: 구현 변경은 src/app/books 7파일, +9/-12. BookDetailModal.tsx 1줄, BookForm.tsx 1줄, BookList.tsx 2줄, BooksLibraryContent.tsx 1줄, actions.ts 순감 3줄, BookHighlightsPageContent.tsx 1줄, HighlightBookCards.tsx 1줄. 작업 전부터 TASK.json과 feature_list/BUG.json도 수정 상태였다."
+}
