@@ -75,7 +75,7 @@ export function ReadingStatsModal({
           &times;
         </button>
 
-        <h2 className="mb-5 text-xl font-medium text-ink">독서 기록</h2>
+        <h2 className="mb-5 font-serif text-xl font-medium text-ink">독서 기록</h2>
 
         <div className="flex gap-2 mb-6 shrink-0">
           <button

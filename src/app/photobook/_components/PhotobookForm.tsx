@@ -105,7 +105,7 @@ export function PhotobookForm({
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
       <div className="relative max-h-[90vh] w-full max-w-4xl overflow-y-auto rounded-sm border border-hairline bg-surface p-8">
         <div className="mb-6 flex items-center justify-between border-b border-hairline pb-4">
-          <h2 className="text-xl font-medium text-ink">
+          <h2 className="font-serif text-xl font-medium text-ink">
             {isEditing ? '사진집 정보 수정' : '사진집 등록'}
           </h2>
           <button

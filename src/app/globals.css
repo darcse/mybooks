@@ -35,6 +35,7 @@
   --color-primary: var(--primary);
   --color-on-primary: var(--on-primary);
   --font-sans: var(--font-inter);
+  --font-serif: var(--font-noto-serif-kr), serif;
 }
 
 body {

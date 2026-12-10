@@ -49,7 +49,7 @@ export function BookRecommendModal({
         >
           &times;
         </button>
-        <h2 className="pr-8 text-xl font-medium text-ink">다음에 읽을 책 추천</h2>
+        <h2 className="pr-8 font-serif text-xl font-medium text-ink">다음에 읽을 책 추천</h2>
 
         {loading ? (
           <div className="flex flex-col items-center justify-center gap-3 py-16">
@@ -78,7 +78,7 @@ export function BookRecommendModal({
                     <div className="h-[104px] w-16 shrink-0 rounded-sm border border-hairline bg-surface-card" />
                   )}
                   <div className="min-w-0 flex-1 space-y-1.5">
-                    <p className="text-sm font-medium leading-snug text-ink">
+                    <p className="font-serif text-sm font-medium leading-snug text-ink">
                       {data.owned.title || '—'}
                     </p>
                     <p className="text-xs text-mute">{data.owned.author || '—'}</p>
@@ -97,7 +97,7 @@ export function BookRecommendModal({
                   href={data.external.detail_url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="block text-sm font-medium leading-snug text-ink underline-offset-4 hover:underline"
+                  className="block font-serif text-sm font-medium leading-snug text-ink underline-offset-4 hover:underline"
                 >
                   {data.external.title}
                 </a>

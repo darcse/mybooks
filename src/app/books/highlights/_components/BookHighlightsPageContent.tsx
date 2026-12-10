@@ -582,7 +582,7 @@ export function BookHighlightsPageContent({
               onClick={() => setSelectedViewingBookId(headerBook.id)}
               className="text-left text-lg font-medium text-ink hover:text-body"
             >
-              <span dangerouslySetInnerHTML={{ __html: headerBook.title }} />
+              <span className="font-serif" dangerouslySetInnerHTML={{ __html: headerBook.title }} />
             </button>
             {headerBook.author ? (
               <p className="mt-2 text-sm text-body">
@@ -819,7 +819,7 @@ export function BookHighlightsPageContent({
                         onClick={() => setSelectedViewingBookId(item.book.id)}
                         className="text-left text-base font-medium text-ink hover:text-body"
                       >
-                        <span dangerouslySetInnerHTML={{ __html: item.book.title }} />
+                        <span className="font-serif" dangerouslySetInnerHTML={{ __html: item.book.title }} />
                       </button>
                       {item.book.author ? (
                         <p className="mt-1 text-sm text-body">{formatAuthorName(item.book.author)}</p>
@@ -943,7 +943,7 @@ export function BookHighlightsPageContent({
             </button>
             <h3 className="mb-1 pr-8 text-lg font-medium text-ink">하이라이트 등록</h3>
             <p className="mb-5 truncate text-sm text-body">
-              <span dangerouslySetInnerHTML={{ __html: selectedFilterBook.title }} />
+              <span className="font-serif" dangerouslySetInnerHTML={{ __html: selectedFilterBook.title }} />
             </p>
             <div className="space-y-4">
               <textarea

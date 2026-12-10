@@ -32,7 +32,7 @@ export function PhotobookModelGroupsModal({
         >
           &times;
         </button>
-        <h2 className="mb-6 pr-8 text-xl font-medium text-ink">
+        <h2 className="mb-6 pr-8 font-serif text-xl font-medium text-ink">
           모델 ({groups.length}명)
         </h2>
         {groups.length === 0 ? (

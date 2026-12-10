@@ -276,7 +276,7 @@ export function BookList({
                   </div>
                   <div className="min-w-0 flex-1 overflow-hidden pt-1">
                     <h3
-                      className="truncate text-sm font-medium text-ink"
+                      className="truncate font-serif text-sm font-medium text-ink"
                       dangerouslySetInnerHTML={{ __html: book.title }}
                     />
                     {authorLabel ? (

@@ -17,7 +17,7 @@ export function RecentPicksAdultRow({ book }: { book: RowBook }) {
         19
       </div>
       <div className="min-w-0 flex-1 overflow-hidden">
-        <p className="truncate text-sm font-semibold text-ink" dangerouslySetInnerHTML={{ __html: book.title }} />
+        <p className="truncate font-serif text-sm font-medium text-ink" dangerouslySetInnerHTML={{ __html: book.title }} />
         <p className="truncate text-xs text-mute">{formatAuthorName(book.author)}</p>
       </div>
     </button>

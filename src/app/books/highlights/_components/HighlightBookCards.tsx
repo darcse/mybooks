@@ -156,7 +156,7 @@ export function HighlightBookCards({ books }: HighlightBookCardsProps) {
               <div className="min-w-0 flex-1">
                 <div className="mb-2 flex items-start justify-between gap-2">
                   <p
-                    className="line-clamp-2 text-sm font-semibold text-ink"
+                    className="line-clamp-2 font-serif text-sm font-medium text-ink"
                     dangerouslySetInnerHTML={{ __html: book.title }}
                   />
                   <span className="shrink-0 rounded-full border border-hairline bg-surface-elevated px-2 py-0.5 text-xs font-medium text-body tabular-nums">

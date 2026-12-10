@@ -391,7 +391,7 @@ export function BookDetailModal({
           &times;
         </button>
         <h2
-          className="mb-4 pr-8 text-xl font-medium text-ink"
+          className="mb-4 pr-8 font-serif text-xl font-medium text-ink"
           dangerouslySetInnerHTML={{ __html: viewingBook.title }}
         />
         <div className="mb-6 flex flex-col gap-6 border-b border-hairline pb-6 sm:flex-row">

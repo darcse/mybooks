@@ -277,7 +277,7 @@ export function MonthlyTimeline({ year, month }: Props) {
                         )}
                       </div>
                       <div className="min-w-0 flex-1 overflow-hidden pt-1">
-                        <h3 className="truncate text-sm font-medium text-ink">{stripHtml(b.title)}</h3>
+                        <h3 className="truncate font-serif text-sm font-medium text-ink">{stripHtml(b.title)}</h3>
                         <p className="mb-2 truncate text-xs text-mute">
                           {b.author ? formatAuthorName(b.author) : '—'}
                         </p>
