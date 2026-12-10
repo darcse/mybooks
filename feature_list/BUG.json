@@ -94,5 +94,19 @@
     "cause": "impl-error",
     "found_via": "agent-result",
     "passes": true
+  },
+  {
+    "id": "BUG-008",
+    "category": "bug",
+    "title": "도서 목록 카드 호버 시 태그 칩 색 불일치",
+    "description": "라이트 전환 후 카드 호버 배경이 surface-elevated(흰색)로 바뀌는데 태그 칩도 같은 흰색이라 호버 시 칩이 카드와 구분되지 않거나 어색하다. 호버 시 칩을 surface로 반전한다.",
+    "steps": [
+      "도서 목록에서 카드에 마우스를 올리면 카드는 흰색, 태그 칩은 아이보리로 바뀌어 구분되는지 확인",
+      "호버를 벗어나면 원래(카드 아이보리, 칩 흰색)로 돌아오는지 확인",
+      "클릭 불가(onItemClick 없음)인 목록에서는 호버해도 변하지 않는지 확인"
+    ],
+    "cause": "impl-error",
+    "found_via": "jw",
+    "passes": false
   }
 ]

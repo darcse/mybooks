@@ -244,7 +244,7 @@ export function BookList({
               return (
                 <div
                   key={book.id}
-                  className={`flex gap-4 rounded-sm border border-hairline bg-surface p-4${onItemClick ? ' cursor-pointer hover:bg-surface-elevated' : ''}`}
+                  className={`flex gap-4 rounded-sm border border-hairline bg-surface p-4${onItemClick ? ' group cursor-pointer hover:bg-surface-elevated' : ''}`}
                   onClick={() => onItemClick?.(book)}
                 >
                   <div className="relative h-28 w-20 shrink-0 overflow-hidden rounded-sm border border-hairline">
@@ -296,7 +296,7 @@ export function BookList({
                     <div className="mt-2 flex flex-wrap gap-1.5 text-xs">
                       <button
                         type="button"
-                        className="rounded-sm bg-surface-elevated px-2 py-0.5 text-body hover:text-ink"
+                        className="rounded-sm bg-surface-elevated group-hover:bg-surface px-2 py-0.5 text-body hover:text-ink"
                         onClick={(e) => {
                           e.stopPropagation();
                           setListCategoryFilter(book.category);
@@ -306,7 +306,7 @@ export function BookList({
                       </button>
                       <button
                         type="button"
-                        className="rounded-sm bg-surface-elevated px-2 py-0.5 text-body hover:text-ink"
+                        className="rounded-sm bg-surface-elevated group-hover:bg-surface px-2 py-0.5 text-body hover:text-ink"
                         onClick={(e) => {
                           e.stopPropagation();
                           setListFormatFilter(book.format);
@@ -317,7 +317,7 @@ export function BookList({
                       {!showReadingIcon && (
                         <button
                           type="button"
-                          className="rounded-sm bg-surface-elevated px-2 py-0.5 text-body hover:text-ink"
+                          className="rounded-sm bg-surface-elevated group-hover:bg-surface px-2 py-0.5 text-body hover:text-ink"
                           onClick={(e) => {
                             e.stopPropagation();
                             setListStatusFilter(statusFilterValue);
@@ -328,7 +328,7 @@ export function BookList({
                       )}
                       <button
                         type="button"
-                        className="rounded-sm bg-surface-elevated px-2 py-0.5 text-body hover:text-ink"
+                        className="rounded-sm bg-surface-elevated group-hover:bg-surface px-2 py-0.5 text-body hover:text-ink"
                         onClick={(e) => {
                           e.stopPropagation();
                           setListOwnershipFilter(getOwnershipStatus(book));
