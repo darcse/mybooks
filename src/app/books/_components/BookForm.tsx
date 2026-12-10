@@ -61,7 +61,7 @@ export function BookForm({
 }: BookFormProps) {
   const isEditing = 'id' in selectedBook && !!selectedBook.id;
   const previousStatusRef = useRef<string | null>(null);
-  const isCollection = formData.status === 'Collection' || formData.status === '컬렉션';
+  const isCollection = formData.status === 'Collection';
   const statusSelectValue = isCollection
     ? (previousStatusRef.current ?? '읽기 전')
     : formData.status;

@@ -133,7 +133,7 @@ function toBookSummary(book: Book) {
 
 function formatBookStatus(book: Book) {
   if (book.status === '완독' && book.finished_at) return `완독 (${book.finished_at})`;
-  if (book.status === '컬렉션') return 'Collection';
+  if (book.status === 'Collection') return 'Collection';
   return book.status;
 }
 

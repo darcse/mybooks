@@ -239,7 +239,7 @@ export function BookList({
             {paginatedLibrary.map((book) => {
               const isAdultAndAnon = book.is_adult && !isAuthenticated;
               const showReadingIcon = READING_STATUS_FOR_ICON.has(book.status);
-              const statusFilterValue = book.status === '컬렉션' ? 'Collection' : book.status;
+              const statusFilterValue = book.status;
               const authorLabel = formatAuthorName(book.author);
               return (
                 <div
@@ -323,7 +323,7 @@ export function BookList({
                             setListStatusFilter(statusFilterValue);
                           }}
                         >
-                          {book.status === '컬렉션' ? 'Collection' : book.status}
+                          {book.status}
                         </button>
                       )}
                       <button

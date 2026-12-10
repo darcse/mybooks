@@ -389,7 +389,7 @@ export function BooksLibraryContent() {
         const matchesStatus =
           listStatusFilter === '전체' ||
           book.status === listStatusFilter ||
-          (listStatusFilter === 'Collection' && book.status === '컬렉션');
+          (listStatusFilter === 'Collection' && book.status === 'Collection');
         const lowerQuery = listSearchQuery.toLowerCase();
         const matchesSearch =
           !lowerQuery ||

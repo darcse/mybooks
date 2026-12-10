@@ -24,7 +24,7 @@ function stripHtml(raw: string) {
 
 function matchesStatus(book: HighlightBookSummary, filter: string) {
   if (filter === '전체') return true;
-  if (filter === 'Collection') return book.status === '컬렉션';
+  if (filter === 'Collection') return book.status === 'Collection';
   return book.status === filter;
 }
 

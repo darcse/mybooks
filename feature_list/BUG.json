@@ -80,4 +80,19 @@
         ],
         "passes": true
       }
-  ]
+  ,
+  {
+    "id": "BUG-007",
+    "category": "bug",
+    "title": "도서 Collection 상태값 영문 통일",
+    "description": "DB는 영문 'Collection'인데 코드가 한글 '컬렉션'으로 비교·저장해 값이 갈릴 수 있다. 영문으로 통일한다.",
+    "steps": [
+      "Collection 체크 후 저장한 도서의 DB status가 'Collection'인지 확인",
+      "목록·하이라이트의 Collection 필터에 기존 Collection 도서 2건과 새로 저장한 도서가 모두 나오는지 확인",
+      "조회 모달에서 Collection 도서는 라디오 없이 'Collection'만 표시되는지 확인"
+    ],
+    "cause": "impl-error",
+    "found_via": "agent-result",
+    "passes": false
+  }
+]

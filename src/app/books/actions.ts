@@ -65,17 +65,14 @@ function buildBookRow(bookData: BookFormPayload) {
     ownership_status:
       bookData.ownership_status ||
       (bookData.format === '방출' || bookData.status === '방출' ? '방출' : '보유중'),
-    status:
-      bookData.status === 'Collection' || bookData.status === '컬렉션'
-        ? '컬렉션'
-        : bookData.status,
+    status: bookData.status,
     current_page: parseInt(bookData.current_page) || 0,
     rank: parseInt(String(bookData.rank)) || 0,
     bookmark: bookData.bookmark,
     memo: bookData.memo,
     is_adult: !!bookData.is_adult,
     finished_at:
-      bookData.status === 'Collection' || bookData.status === '컬렉션'
+      bookData.status === 'Collection'
         ? null
         : bookData.finished_at || null,
   };

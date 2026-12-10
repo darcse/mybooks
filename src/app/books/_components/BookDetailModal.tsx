@@ -559,7 +559,7 @@ export function BookDetailModal({
                   <span className="font-medium text-ink">
                     {viewingBook.status === '완독' && viewingBook.finished_at
                       ? `완독 (${viewingBook.finished_at})`
-                      : viewingBook.status === '컬렉션'
+                      : viewingBook.status === 'Collection'
                         ? 'Collection'
                         : viewingBook.status}
                   </span>
