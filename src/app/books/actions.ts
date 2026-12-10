@@ -65,13 +65,19 @@ function buildBookRow(bookData: BookFormPayload) {
     ownership_status:
       bookData.ownership_status ||
       (bookData.format === '방출' || bookData.status === '방출' ? '방출' : '보유중'),
-    status: bookData.status,
+    status:
+      bookData.status === 'Collection' || bookData.status === '컬렉션'
+        ? '컬렉션'
+        : bookData.status,
     current_page: parseInt(bookData.current_page) || 0,
     rank: parseInt(String(bookData.rank)) || 0,
     bookmark: bookData.bookmark,
     memo: bookData.memo,
     is_adult: !!bookData.is_adult,
-    finished_at: bookData.finished_at || null,
+    finished_at:
+      bookData.status === 'Collection' || bookData.status === '컬렉션'
+        ? null
+        : bookData.finished_at || null,
   };
 }
 
@@ -100,6 +106,32 @@ export async function updateBookCurrentPage(bookId: number, currentPage: number)
   const { data, error } = await supabase
     .from('books')
     .update({ current_page: currentPage })
+    .eq('id', bookId)
+    .select('*')
+    .single();
+  if (error) throw error;
+  return data as Book;
+}
+
+export async function updateBookStatus(
+  bookId: number,
+  status: '읽기 전' | '읽는 중' | '완독',
+  finish?: { finishedAt: string; currentPage?: number }
+) {
+  const user = await getCurrentUser();
+  if (!user) throw new Error('Unauthorized');
+  const supabase = await createClient();
+  const patch =
+    status === '완독'
+      ? {
+          status,
+          finished_at: finish?.finishedAt ?? null,
+          ...(finish?.currentPage !== undefined ? { current_page: finish.currentPage } : {}),
+        }
+      : { status };
+  const { data, error } = await supabase
+    .from('books')
+    .update(patch)
     .eq('id', bookId)
     .select('*')
     .single();

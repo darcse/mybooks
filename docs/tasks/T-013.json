@@ -1,0 +1,23 @@
+{
+  "id": "T-013",
+  "goal": "코믹스 목록 카드에도 도서 카드처럼 발매일이 표시된다.",
+  "context": "도서 카드(src/app/books/_components/BookList.tsx 약 340~342줄)는 태그 영역(카테고리·상태·소장 상태 버튼들) 아래, 별점 위에 {book.publish_date && (<p className=\"mt-1.5 text-xs text-mute\">{book.publish_date}</p>)}로 발매일을 표시한다. 코믹스 카드(src/app/comics/_components/ComicsList.tsx 약 222~249줄)는 태그 영역(카테고리·상태·포맷) 다음에 곧바로 별점({comic.rank > 0 && ...}) 표시가 이어지고 발매일 표시가 없다. Comic 타입(src/app/comics/types.ts)에 publish_date: string | null이 이미 있고, 코믹스 조회는 select('*')라서 데이터 변경은 필요 없다. 기본안: ComicsList.tsx의 태그 영역 div와 별점 사이에 도서 카드와 똑같은 마크업·클래스로 발매일을 추가한다(값이 없으면 표시하지 않는다). 형식은 DB에 저장된 값을 그대로 보여주는 도서 카드 방식과 같게 한다. 비로그인 성인 카드의 노출 정책은 바꾸지 않고, 도서 카드가 하는 것과 같은 조건으로만 표시한다(도서 카드에 성인 카드 예외가 없으면 코믹스도 두지 않는다). 최소 수정, 전체 파일 재작성 금지.",
+  "scope": {
+    "in": [
+      "ComicsList.tsx에 발매일 표시 추가"
+    ],
+    "out": [
+      "도서·사진집 카드와 코믹스 카드의 다른 UI·간격·클릭 동작 변경",
+      "데이터 조회 로직, DB 스키마·SQL",
+      "문서·feature_list 수정, myaudio 전용 테이블·버킷",
+      "git add/commit/push"
+    ]
+  },
+  "done": [
+    "코믹스 카드의 태그 영역 아래·별점 위에 발매일이 도서 카드와 같은 스타일로 표시되고, 발매일이 없는 코믹스에는 표시되지 않는다",
+    "도서 카드와 코믹스 카드의 다른 UI는 변경이 없고 git diff가 ComicsList.tsx 한 파일에 한정된다",
+    "npx tsc --noEmit과 npm run lint가 통과한다(에러 0)"
+  ],
+  "status": "done",
+  "result": "ComicsList 태그·별점 사이에 publish_date 표시 추가(도서 카드와 동일 마크업). git diff ComicsList만 +3. tsc 통과, lint error 0."
+}

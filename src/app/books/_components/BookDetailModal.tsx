@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { BookMarked, BookOpen, Bookmark, Check, FileText, Pencil, X } from 'lucide-react';
 import { toast } from 'sonner';
@@ -13,6 +13,7 @@ import {
   getBookHighlights,
   updateBookCurrentPage,
   updateBookHighlight,
+  updateBookStatus,
 } from '../actions';
 import type { Book, BookHighlight } from '../types';
 import { getOwnershipStatus } from '../utils';
@@ -87,6 +88,10 @@ export function BookDetailModal({
   const [isSavingInlineEdit, setIsSavingInlineEdit] = useState(false);
   const [currentPageInput, setCurrentPageInput] = useState('');
   const [isSavingCurrentPage, setIsSavingCurrentPage] = useState(false);
+  const [statusChoice, setStatusChoice] = useState(viewingBook.status);
+  const [confirmingFinish, setConfirmingFinish] = useState(false);
+  const [isSavingStatus, setIsSavingStatus] = useState(false);
+  const currentPageSaveRef = useRef<Promise<void> | null>(null);
 
   const sortedHighlights = useMemo(
     () =>
@@ -242,21 +247,95 @@ export function BookDetailModal({
       return;
     }
 
-    setIsSavingCurrentPage(true);
-    try {
-      const updated = await updateBookCurrentPage(viewingBook.id, normalized);
-      await onBookUpdated?.(updated);
-      if (wasClamped) {
-        toast.info(`총 페이지(${totalPages}p)를 초과하여 ${totalPages}p로 저장했습니다.`);
+    const savePromise = (async () => {
+      setIsSavingCurrentPage(true);
+      try {
+        const updated = await updateBookCurrentPage(viewingBook.id, normalized);
+        await onBookUpdated?.(updated);
+        if (wasClamped) {
+          toast.info(`총 페이지(${totalPages}p)를 초과하여 ${totalPages}p로 저장했습니다.`);
+        }
+      } catch (error) {
+        setCurrentPageInput(String(viewingBook.current_page ?? 0));
+        toast.error(
+          isUnauthorizedError(error) ? '로그인이 필요합니다.' : '독서 진행 저장 중 오류가 발생했습니다.'
+        );
+      } finally {
+        setIsSavingCurrentPage(false);
       }
+    })();
+    currentPageSaveRef.current = savePromise;
+    await savePromise;
+    if (currentPageSaveRef.current === savePromise) {
+      currentPageSaveRef.current = null;
+    }
+  };
+
+  const handleStatusChange = async (nextStatus: '읽기 전' | '읽는 중' | '완독') => {
+    if (!isAuthenticated || isSavingStatus) return;
+    if (nextStatus === '완독') {
+      setStatusChoice('완독');
+      setConfirmingFinish(true);
+      return;
+    }
+    setConfirmingFinish(false);
+    if (nextStatus === viewingBook.status) {
+      setStatusChoice(nextStatus);
+      return;
+    }
+    const previous = viewingBook.status;
+    setStatusChoice(nextStatus);
+    setIsSavingStatus(true);
+    try {
+      if (currentPageSaveRef.current) {
+        await currentPageSaveRef.current;
+      }
+      const updated = await updateBookStatus(viewingBook.id, nextStatus);
+      await onBookUpdated?.(updated);
     } catch (error) {
-      setCurrentPageInput(String(viewingBook.current_page ?? 0));
+      setStatusChoice(previous);
       toast.error(
-        isUnauthorizedError(error) ? '로그인이 필요합니다.' : '독서 진행 저장 중 오류가 발생했습니다.'
+        isUnauthorizedError(error) ? '로그인이 필요합니다.' : '상태 저장 중 오류가 발생했습니다.'
       );
     } finally {
-      setIsSavingCurrentPage(false);
+      setIsSavingStatus(false);
     }
+  };
+
+  const handleConfirmFinish = async () => {
+    if (!isAuthenticated || isSavingStatus) return;
+    const previous = viewingBook.status;
+    setIsSavingStatus(true);
+    try {
+      if (currentPageSaveRef.current) {
+        await currentPageSaveRef.current;
+      }
+      const finishedAt = new Date().toISOString().split('T')[0];
+      const totalPages = viewingBook.total_pages || 0;
+      const updated = await updateBookStatus(viewingBook.id, '완독', {
+        finishedAt,
+        ...(totalPages > 0 ? { currentPage: totalPages } : {}),
+      });
+      setConfirmingFinish(false);
+      await onBookUpdated?.(updated);
+      if (totalPages > 0) {
+        setCurrentPageInput(String(totalPages));
+      }
+    } catch (error) {
+      setStatusChoice(previous);
+      setConfirmingFinish(false);
+      toast.error(
+        isUnauthorizedError(error) ? '로그인이 필요합니다.' : '상태 저장 중 오류가 발생했습니다.'
+      );
+    } finally {
+      setIsSavingStatus(false);
+    }
+  };
+
+  const handleCancelFinish = () => {
+    if (isSavingStatus) return;
+    setConfirmingFinish(false);
+    setStatusChoice(viewingBook.status);
   };
 
   const handleCurrentPageKeyDown = (event: React.KeyboardEvent<HTMLInputElement>) => {
@@ -292,6 +371,8 @@ export function BookDetailModal({
     resetInlineEdit();
     setHighlights([]);
     setCurrentPageInput(String(viewingBook.current_page ?? 0));
+    setStatusChoice(viewingBook.status);
+    setConfirmingFinish(false);
   }, [viewingBook]);
 
   useEffect(() => {
@@ -419,15 +500,70 @@ export function BookDetailModal({
               <p>
                 <strong className="text-ink">형태:</strong> {viewingBook.format}
               </p>
-              <p>
+              <p
+                className={
+                  isAuthenticated &&
+                  (viewingBook.status === '읽기 전' || viewingBook.status === '읽는 중')
+                    ? 'col-span-2 flex flex-wrap items-center gap-x-3 gap-y-2'
+                    : undefined
+                }
+              >
                 <strong className="text-ink">상태:</strong>{' '}
-                <span className="font-medium text-ink">
-                  {viewingBook.status === '완독' && viewingBook.finished_at
-                    ? `완독 (${viewingBook.finished_at})`
-                    : viewingBook.status === '컬렉션'
-                      ? 'Collection'
-                      : viewingBook.status}
-                </span>
+                {isAuthenticated &&
+                (viewingBook.status === '읽기 전' || viewingBook.status === '읽는 중') ? (
+                  <>
+                    {(['읽기 전', '읽는 중', '완독'] as const).map((status) => (
+                      <label
+                        key={status}
+                        className="inline-flex items-center gap-1 font-medium text-ink"
+                      >
+                        <input
+                          type="radio"
+                          name={`book-status-${viewingBook.id}`}
+                          value={status}
+                          checked={statusChoice === status}
+                          disabled={isSavingStatus}
+                          onChange={() => {
+                            void handleStatusChange(status);
+                          }}
+                          className="h-4 w-4 border-hairline"
+                        />
+                        {status}
+                      </label>
+                    ))}
+                    {confirmingFinish ? (
+                      <span className="flex flex-wrap items-center gap-2">
+                        <span className="text-xs text-mute">완독으로 변경할까요?</span>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            void handleConfirmFinish();
+                          }}
+                          disabled={isSavingStatus}
+                          className="rounded-md border border-hairline bg-surface px-3 py-1.5 text-xs font-medium text-body hover:text-ink disabled:opacity-60"
+                        >
+                          확인
+                        </button>
+                        <button
+                          type="button"
+                          onClick={handleCancelFinish}
+                          disabled={isSavingStatus}
+                          className="rounded-md border border-hairline px-3 py-1.5 text-xs font-medium text-body hover:text-ink disabled:opacity-60"
+                        >
+                          취소
+                        </button>
+                      </span>
+                    ) : null}
+                  </>
+                ) : (
+                  <span className="font-medium text-ink">
+                    {viewingBook.status === '완독' && viewingBook.finished_at
+                      ? `완독 (${viewingBook.finished_at})`
+                      : viewingBook.status === '컬렉션'
+                        ? 'Collection'
+                        : viewingBook.status}
+                  </span>
+                )}
               </p>
               <p>
                 <strong className="text-ink">구입일:</strong> {viewingBook.purchase_date || '-'}
@@ -448,7 +584,7 @@ export function BookDetailModal({
                       onChange={(event) => setCurrentPageInput(event.target.value)}
                       onBlur={handleSaveCurrentPage}
                       onKeyDown={handleCurrentPageKeyDown}
-                      disabled={isSavingCurrentPage}
+                      disabled={isSavingCurrentPage || isSavingStatus}
                       className={inlineNumberClass}
                       aria-label="현재 읽은 페이지"
                     />

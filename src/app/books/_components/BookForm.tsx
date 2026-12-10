@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { SavingLabel } from '@/components/AsyncMutationUi';
 import { InlineDeleteConfirm } from '@/components/InlineDeleteConfirm';
 import { categoryOptions } from '../constants';
@@ -60,6 +60,11 @@ export function BookForm({
   isDeleting = false,
 }: BookFormProps) {
   const isEditing = 'id' in selectedBook && !!selectedBook.id;
+  const previousStatusRef = useRef<string | null>(null);
+  const isCollection = formData.status === 'Collection' || formData.status === '컬렉션';
+  const statusSelectValue = isCollection
+    ? (previousStatusRef.current ?? '읽기 전')
+    : formData.status;
 
   useEffect(() => {
     document.body.style.overflow = 'hidden';
@@ -206,8 +211,9 @@ export function BookForm({
           <div>
             <label className="mb-1 block text-sm font-medium text-mute">상태</label>
             <select
-              className={inputClass}
-              value={formData.status}
+              className={`${inputClass} ${isCollection ? readonlyClass : ''}`}
+              value={statusSelectValue}
+              disabled={isCollection}
               onChange={(e) => {
                 const newStatus = e.target.value;
                 setFormData((prev) => ({
@@ -223,17 +229,43 @@ export function BookForm({
               <option value="읽기 전">읽기 전</option>
               <option value="읽는 중">읽는 중</option>
               <option value="완독">완독</option>
-              <option value="Collection">Collection</option>
             </select>
           </div>
           <div>
             <label className="mb-1 block text-sm font-medium text-mute">완독일</label>
             <input
               type="date"
-              className={inputClass}
+              className={`${inputClass} ${isCollection ? readonlyClass : ''}`}
               value={formData.finished_at ?? ''}
+              disabled={isCollection}
               onChange={(e) => setFormData({ ...formData, finished_at: e.target.value })}
             />
+          </div>
+          <div className="mt-2 flex items-center gap-2">
+            <input
+              id="is_collection"
+              type="checkbox"
+              className="h-4 w-4 rounded border-hairline"
+              checked={isCollection}
+              onChange={(e) => {
+                if (e.target.checked) {
+                  if (!isCollection) {
+                    previousStatusRef.current = formData.status;
+                  }
+                  setFormData({ ...formData, status: 'Collection', finished_at: '' });
+                  return;
+                }
+                const restored = previousStatusRef.current;
+                previousStatusRef.current = null;
+                setFormData({
+                  ...formData,
+                  status: restored ?? '읽기 전',
+                });
+              }}
+            />
+            <label htmlFor="is_collection" className="select-none text-sm font-medium text-body">
+              Collection
+            </label>
           </div>
           <div>
             <label className="mb-1 block text-sm font-medium text-mute">별점 (1-5)</label>
