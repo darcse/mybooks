@@ -3,7 +3,7 @@
 :root {
   --canvas: #faf9f5;
   --surface: #f5f4ed;
-  --surface-elevated: #f5f4ed;
+  --surface-elevated: #ffffff;
   --surface-card: #f5f4ed;
   --hairline: #dedcd1;
   --hairline-soft: rgba(20, 20, 19, 0.06);

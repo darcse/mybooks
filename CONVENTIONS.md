@@ -206,7 +206,7 @@ mybooks는 라이트 단일 테마다(다크모드·테마 토글 없음). 디�
 ```css
 --canvas:          #faf9f5;   /* 최하단 배경 */
 --surface:         #f5f4ed;   /* 기본 카드 배경 */
---surface-elevated:#f5f4ed;
+--surface-elevated:#ffffff;   /* 카드 안 내용 박스·입력 필드 */
 --surface-card:    #f5f4ed;
 --hairline:        #dedcd1;   /* 1px 테두리 */
 --hairline-soft:   rgba(20,20,19,0.06);
