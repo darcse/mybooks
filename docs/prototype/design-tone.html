@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MyBooks 디자인 톤 비교</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Serif+KR:wght@300;400;500;600&display=swap">
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,"Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;background:#e9e9ec;color:#222;font-size:14px}
+.app{display:grid;grid-template-columns:300px 1fr;min-height:100vh}
+@media(max-width:860px){.app{grid-template-columns:1fr}}
+.panel{background:#fff;border-right:1px solid #d8d8dc;padding:18px;position:sticky;top:0;align-self:start;max-height:100vh;overflow:auto}
+@media(max-width:860px){.panel{position:static;max-height:none;border-right:0;border-bottom:1px solid #d8d8dc}}
+.panel h1{font-size:16px;margin:0 0 4px}
+.panel p.sub{margin:0 0 14px;color:#777;font-size:12px;line-height:1.5}
+.panel h2{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#888;margin:16px 0 6px}
+.opts{display:flex;flex-wrap:wrap;gap:6px}
+.opt{border:1px solid #cfcfd4;background:#fff;border-radius:8px;padding:7px 10px;font-size:13px;cursor:pointer;color:#222}
+.opt[aria-pressed=true]{background:#222;color:#fff;border-color:#222}
+.opt small{display:block;font-size:11px;opacity:.7;margin-top:2px}
+.result{margin-top:16px;background:#f4f4f6;border-radius:8px;padding:10px;font-size:12px;line-height:1.6;white-space:pre-wrap}
+.copy{margin-top:8px}
+.note{font-size:11px;color:#888;line-height:1.5;margin-top:14px}
+.main{padding:20px;display:flex;justify-content:center;align-items:flex-start;overflow:auto}
+.frame{container-type:inline-size;width:100%;max-width:1180px;border-radius:14px;overflow:hidden;box-shadow:0 8px 40px rgba(0,0,0,.18);position:relative;min-height:620px}
+.frame.w-tablet{max-width:768px}
+.frame.w-mobile{max-width:390px}
+
+/* ===== themes ===== */
+.t{--bg:#fff;--card:#f5f5f5;--card2:#eee;--line:#ddd;--ink:#111;--mute:#666;--subtle:#999;--btn:#111;--btnink:#fff;--accent:#111;--chip:#eee;--chipink:#333;--r-card:12px;--r-btn:10px;--r-chip:999px;--cardborder:1px solid var(--line);--shadow:none;--serif:"Noto Serif KR",Georgia,serif;--sans:Inter,"Apple SD Gothic Neo",system-ui,sans-serif;--head:var(--sans);--headw:600;--label-up:none;--label-ls:0;--modalbg:rgba(0,0,0,.45);
+ background:var(--bg);color:var(--ink);font-family:var(--sans);min-height:620px}
+.t[data-theme=current]{--bg:#07080a;--card:#101111;--card2:#1b1c1e;--line:#252829;--ink:#f9f9f9;--mute:#9c9c9d;--subtle:#6a6b6c;--btn:#f9f9f9;--btnink:#07080a;--accent:#ff6363;--chip:#1b1c1e;--chipink:#cecece;--r-card:12px;--r-btn:8px;--r-chip:6px;--modalbg:rgba(0,0,0,.65)}
+.t[data-theme=anthropic]{--bg:#faf9f5;--card:#f5f4ed;--card2:#e8e6dc;--line:#dedcd1;--ink:#141413;--mute:#5e5d59;--subtle:#87867f;--btn:#141413;--btnink:#faf9f5;--accent:#141413;--chip:#e8e6dc;--chipink:#30302e;--r-card:16px;--r-btn:10px;--r-chip:999px;--head:var(--serif);--headw:500;--modalbg:rgba(20,20,19,.4)}
+.t[data-theme=curator]{--bg:#f9f9f9;--card:#ffffff;--card2:#f3f3f3;--line:rgba(0,0,0,.08);--ink:#1a1c1c;--mute:#5f6161;--subtle:#8c8e8e;--btn:linear-gradient(135deg,#000,#1c1b1b);--btnink:#fff;--accent:#000;--chip:#e2e2e2;--chipink:#1a1c1c;--r-card:12px;--r-btn:12px;--r-chip:999px;--cardborder:none;--shadow:0 20px 50px rgba(26,28,28,.06);--head:var(--sans);--headw:700;--label-up:uppercase;--label-ls:.05em;--modalbg:rgba(249,249,249,.6)}
+.t[data-theme=oura]{--bg:#f7f1e8;--card:#ffffff;--card2:#ece4d6;--line:#e1dcd3;--ink:#1c1b1a;--mute:#4a4741;--subtle:#838280;--btn:#4a4741;--btnink:#fff;--accent:#af751b;--chip:#ced4b8;--chipink:#224228;--r-card:24px;--r-btn:999px;--r-chip:999px;--head:var(--serif);--headw:300;--modalbg:rgba(57,34,30,.35)}
+
+.t *{font-family:inherit}
+.hd{display:flex;align-items:center;gap:18px;padding:14px 24px;border-bottom:1px solid var(--line);background:var(--bg)}
+.t[data-theme=curator] .hd{border-bottom:0;background:rgba(255,255,255,.8);backdrop-filter:blur(20px)}
+.logo{font-family:var(--head);font-weight:var(--headw);font-size:20px;letter-spacing:-.01em}
+.t[data-theme=oura] .logo{font-size:24px}
+.nav{display:flex;gap:4px;flex:1;overflow:auto}
+.nav button{background:none;border:0;color:var(--mute);padding:8px 12px;border-radius:var(--r-btn);cursor:pointer;font-size:14px;white-space:nowrap}
+.nav button.on{color:var(--ink);background:var(--card2);font-weight:600}
+.t[data-theme=curator] .nav button.on{background:none;box-shadow:inset 0 -2px 0 var(--accent);border-radius:0}
+.t[data-theme=oura] .nav button.on{background:var(--card);box-shadow:0 0 0 1px var(--line)}
+.srch{background:var(--card);border:var(--cardborder);color:var(--mute);border-radius:var(--r-btn);padding:8px 14px;font-size:13px;min-width:160px}
+.t[data-theme=curator] .srch{background:var(--card2)}
+.body{padding:28px 24px 40px}
+.title{font-family:var(--head);font-weight:var(--headw);font-size:30px;letter-spacing:-.02em;margin:0 0 4px}
+.t[data-theme=oura] .title{font-size:38px;letter-spacing:-.01em}
+.t[data-theme=anthropic] .title{font-size:34px}
+.lead{color:var(--mute);margin:0 0 22px;font-size:14px}
+.t[data-theme=anthropic] .lead,.t[data-theme=oura] .lead{font-family:var(--serif);font-size:15px}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:22px}
+.fchip{border:var(--cardborder);background:var(--card);color:var(--mute);padding:6px 14px;border-radius:var(--r-chip);font-size:13px;cursor:pointer}
+.t[data-theme=curator] .fchip{background:var(--chip);border:0}
+.fchip.on{background:var(--btn);color:var(--btnink);border-color:transparent}
+.t[data-theme=oura] .fchip.on{background:var(--chip);color:var(--chipink)}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+.grid.rows{grid-template-columns:1fr}
+@container (max-width:900px){.grid{grid-template-columns:repeat(3,1fr)}}
+@container (max-width:640px){.grid{grid-template-columns:repeat(2,1fr);gap:12px}.body{padding:20px 16px 32px}.hd{padding:12px 16px;gap:10px}.srch{display:none}.title{font-size:24px!important}}
+.card{background:var(--card);border:var(--cardborder);border-radius:var(--r-card);box-shadow:var(--shadow);overflow:hidden;cursor:pointer;display:flex;flex-direction:column;text-align:left;padding:0;color:inherit}
+.t[data-theme=curator] .card{padding:14px;gap:2px}
+.t[data-theme=oura] .card{padding:14px}
+.t[data-theme=anthropic] .card{padding:14px}
+.t[data-theme=current] .card{padding:12px}
+.card:hover{outline:2px solid var(--line)}
+.rows .card{flex-direction:row;gap:16px;align-items:center}
+.cover{aspect-ratio:3/4;border-radius:calc(var(--r-card) - 6px);display:flex;align-items:flex-end;padding:10px;font-size:12px;line-height:1.3;font-weight:600;color:#fff;margin-bottom:10px;position:relative;overflow:hidden}
+.t[data-theme=curator] .cover{border-radius:8px}
+.rows .cover{width:64px;flex:none;margin:0;font-size:9px;padding:6px}
+.cinfo{min-width:0}
+.ct{font-family:var(--head);font-weight:var(--headw);font-size:15px;line-height:1.35;margin:0 0 3px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.t[data-theme=oura] .ct{font-size:17px}
+.ca{font-size:12px;color:var(--subtle);margin-bottom:8px}
+.tags{display:flex;flex-wrap:wrap;gap:5px}
+.tag{font-size:11px;background:var(--chip);color:var(--chipink);padding:2px 8px;border-radius:var(--r-chip);text-transform:var(--label-up);letter-spacing:var(--label-ls)}
+.t[data-theme=current] .tag{border-radius:4px}
+.meta{font-size:11px;color:var(--subtle);margin-top:7px}
+.stars{font-size:11px;margin-top:5px;color:var(--accent)}
+.t[data-theme=curator] .stars,.t[data-theme=anthropic] .stars{color:var(--ink)}
+
+/* modal */
+.overlay{position:absolute;inset:0;background:var(--modalbg);display:flex;align-items:center;justify-content:center;padding:20px;overflow:auto}
+.modal{background:var(--card);border:var(--cardborder);border-radius:var(--r-card);box-shadow:0 30px 80px rgba(0,0,0,.25);width:100%;max-width:640px;padding:26px;max-height:100%;overflow:auto;color:var(--ink)}
+.t[data-theme=curator] .modal{background:rgba(255,255,255,.92);backdrop-filter:blur(20px)}
+.mtop{display:flex;gap:18px}
+.mcover{width:110px;flex:none;aspect-ratio:3/4;border-radius:8px;display:flex;align-items:flex-end;padding:8px;font-size:11px;font-weight:600;color:#fff}
+.mt{font-family:var(--head);font-weight:var(--headw);font-size:22px;line-height:1.3;margin:0 0 4px;letter-spacing:-.01em}
+.t[data-theme=oura] .mt{font-size:28px}
+.mtabs{display:flex;gap:4px;margin:18px 0 14px;border-bottom:1px solid var(--line)}
+.t[data-theme=curator] .mtabs{border-bottom:0}
+.mtabs button{background:none;border:0;padding:8px 12px;color:var(--mute);cursor:pointer;font-size:14px;border-bottom:2px solid transparent;margin-bottom:-1px}
+.mtabs button.on{color:var(--ink);border-bottom-color:var(--accent);font-weight:600}
+.kv{display:grid;grid-template-columns:1fr 1fr;gap:12px 20px;font-size:13px;color:var(--mute)}
+.kv strong{color:var(--ink);font-weight:600}
+.kv .full{grid-column:1/-1}
+.radios{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;margin-top:4px}
+.radios label{display:inline-flex;gap:5px;align-items:center;color:var(--ink);cursor:pointer}
+.radios input{accent-color:var(--accent)}
+.confirm{display:flex;gap:8px;align-items:center;font-size:12px;color:var(--mute);flex-wrap:wrap}
+.btn{background:var(--btn);color:var(--btnink);border:0;border-radius:var(--r-btn);padding:6px 14px;font-size:12px;cursor:pointer;font-weight:500}
+.btn.ghost{background:var(--card2);color:var(--ink)}
+.pg{width:60px;background:var(--bg);border:1px solid var(--line);color:var(--ink);border-radius:6px;padding:3px 6px;font-size:13px}
+.t[data-theme=curator] .pg{border:0;border-bottom:1px solid var(--subtle);border-radius:0;background:transparent}
+.desc{margin-top:18px;padding-top:16px;border-top:1px solid var(--line);font-size:13px;line-height:1.7;color:var(--mute)}
+.t[data-theme=curator] .desc{border-top:0}
+.t[data-theme=anthropic] .desc,.t[data-theme=oura] .desc{font-family:var(--serif)}
+.hl{background:var(--card2);border-radius:calc(var(--r-card) - 4px);padding:14px;margin-bottom:10px;font-size:13px;line-height:1.7}
+.t[data-theme=anthropic] .hl,.t[data-theme=oura] .hl{font-family:var(--serif);border-left:3px solid var(--accent);border-radius:6px}
+.t[data-theme=oura] .hl{background:var(--bg)}
+.mx{margin-left:auto;background:none;border:0;color:var(--mute);cursor:pointer;font-size:18px}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="panel">
+    <h1>MyBooks 디자인 톤 비교</h1>
+    <p class="sub">디자인 라이브러리 후보 3개를 도서 목록·조회 모달에 입혀 비교하는 선택형 프로토타입입니다. 선택은 주소 해시에 저장됩니다.</p>
+
+    <h2>디자인</h2>
+    <div class="opts" id="o-theme"></div>
+    <h2>화면 폭</h2>
+    <div class="opts" id="o-w"></div>
+    <h2>화면</h2>
+    <div class="opts" id="o-view"></div>
+    <h2>목록 배치</h2>
+    <div class="opts" id="o-layout"></div>
+    <h2>선택 결과</h2>
+    <div class="result" id="result"></div>
+    <button class="opt copy" id="copy">결과 복사</button>
+    <p class="note">자리표시: 표지 이미지는 색 블록, 책 제목·저자·하이라이트 문구는 모두 예시로 지어 넣은 것입니다. 서체는 라이브러리의 상용/전용 서체 대신 Noto Serif KR(세리프)·Inter(산세리프)로 대체했고, 오프라인이면 시스템 서체로 보입니다. '현재' 안의 색은 Raycast 기반 DESIGN.md를 근사한 값입니다. 화면을 직접 눈으로 확인하지 않고 만든 파일입니다.</p>
+  </aside>
+  <main class="main"><div class="frame" id="frame"></div></main>
+</div>
+<script>
+const THEMES=[
+ {id:'current',name:'현재',sub:'Raycast 기반 다크'},
+ {id:'anthropic',name:'1. Anthropic',sub:'아이보리 종이 + 세리프'},
+ {id:'curator',name:'2. Editorial Curator',sub:'갤러리 여백 + 톤 레이어'},
+ {id:'oura',name:'3. Oura',sub:'따뜻한 종이 + 큰 라운드'}
+];
+const WIDTHS=[{id:'pc',name:'PC'},{id:'tablet',name:'태블릿'},{id:'mobile',name:'모바일'}];
+const VIEWS=[{id:'list',name:'도서 목록'},{id:'modal',name:'조회 모달'}];
+const LAYOUTS=[{id:'grid',name:'카드 그리드'},{id:'rows',name:'가로 목록'}];
+const COVERS=['#5b6b8c','#8c5b5b','#5b8c74','#8c7a5b','#6b5b8c','#5b7f8c','#8c5b7a','#7a8c5b'];
+const BOOKS=[
+ {t:'샘플 도서 01',a:'저자 A',c:'인문/사회/철학',f:'종이책',s:'읽는 중',o:'보유중',d:'2024-03-12',r:4},
+ {t:'샘플 도서 02 — 제목이 조금 긴 경우의 예시',a:'저자 B',c:'IT',f:'e-book',s:'읽기 전',o:'보유중',d:'2023-11-02',r:0},
+ {t:'샘플 도서 03',a:'저자 C',c:'문학',f:'종이책',s:'완독',o:'보유중',d:'2022-07-21',r:5},
+ {t:'샘플 도서 04',a:'저자 D',c:'화집/설정집',f:'종이책',s:'Collection',o:'보유중',d:'2021-01-15',r:0},
+ {t:'샘플 도서 05',a:'저자 E',c:'UX/UI',f:'종이책',s:'읽기 전',o:'보유중',d:'2024-09-30',r:0},
+ {t:'샘플 도서 06',a:'저자 F',c:'역사',f:'오디오북',s:'완독',o:'방출',d:'2020-05-05',r:3},
+ {t:'샘플 도서 07',a:'저자 G',c:'에세이/자기계발',f:'e-book',s:'읽기 전',o:'보유중',d:'2025-02-18',r:0},
+ {t:'샘플 도서 08',a:'저자 H',c:'우주/과학',f:'종이책',s:'읽는 중',o:'보유중',d:'2023-06-09',r:4}
+];
+const DEFAULTS={theme:'anthropic',w:'pc',view:'list',layout:'grid'};
+let st=Object.assign({},DEFAULTS);
+function readHash(){try{const p=new URLSearchParams(location.hash.slice(1));for(const k in DEFAULTS){if(p.get(k))st[k]=p.get(k)}}catch(e){}}
+function writeHash(){try{history.replaceState(null,'','#'+new URLSearchParams(st).toString())}catch(e){}}
+function esc(s){return String(s).replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]))}
+function btns(id,list,key){
+  const el=document.getElementById(id);el.innerHTML='';
+  list.forEach(o=>{const b=document.createElement('button');b.className='opt';b.setAttribute('aria-pressed',st[key]===o.id);
+    b.innerHTML=esc(o.name)+(o.sub?'<small>'+esc(o.sub)+'</small>':'');
+    b.onclick=()=>{st[key]=o.id;if(key!=='view'){modalIdx=0}render()};el.appendChild(b)});
+}
+let modalIdx=0,tab='info',status={0:'읽는 중'},confirming=false,filter='전체',navOn='도서';
+function cover(i,cls){const b=BOOKS[i];return `<div class="${cls}" style="background:linear-gradient(160deg,${COVERS[i%COVERS.length]},#222)">${esc(b.t.split(' — ')[0])}</div>`}
+function card(i){const b=BOOKS[i];const stv=status[i]??b.s;
+  return `<button class="card" data-open="${i}">${cover(i,'cover')}<div class="cinfo"><p class="ct">${esc(b.t)}</p><div class="ca">${esc(b.a)}</div>
+  <div class="tags"><span class="tag">${esc(b.c)}</span><span class="tag">${esc(b.f)}</span><span class="tag">${esc(stv)}</span></div>
+  <div class="meta">${b.d}</div>${b.r?`<div class="stars">${'★'.repeat(b.r)}${'☆'.repeat(5-b.r)}</div>`:''}</div></button>`}
+function listView(){
+  const fl=['전체','읽기 전','읽는 중','완독','Collection'];
+  const items=BOOKS.map((b,i)=>i).filter(i=>filter==='전체'||(status[i]??BOOKS[i].s)===filter);
+  return `<div class="body"><h2 class="title">내 서재</h2><p class="lead">읽고 모은 책 ${BOOKS.length}권 (예시 데이터)</p>
+  <div class="filters">${fl.map(f=>`<button class="fchip ${f===filter?'on':''}" data-f="${f}">${f}</button>`).join('')}</div>
+  <div class="grid ${st.layout==='rows'?'rows':''}">${items.map(card).join('')}</div></div>`}
+function modalView(){
+  const i=modalIdx,b=BOOKS[i],cur=status[i]??b.s;
+  const radios=(cur==='읽기 전'||cur==='읽는 중')?
+   `<div class="radios">${['읽기 전','읽는 중','완독'].map(s=>`<label><input type="radio" name="st" data-st="${s}" ${(confirming&&s==='완독')||(!confirming&&cur===s)?'checked':''}>${s}</label>`).join('')}
+    ${confirming?`<span class="confirm">완독으로 변경할까요? <button class="btn" data-ok>확인</button><button class="btn ghost" data-no>취소</button></span>`:''}</div>`
+   :`<strong>${cur==='완독'?'완독 (2026-12-10)':cur}</strong>`;
+  const info=`<div class="kv"><div><strong>카테고리:</strong> ${esc(b.c)}</div><div><strong>형태:</strong> ${esc(b.f)}</div>
+   <div class="full"><strong>상태:</strong> ${radios}</div>
+   <div><strong>별점:</strong> ${b.r?'★'.repeat(b.r):'미평가'}</div>
+   <div><strong>독서 진행:</strong> <input class="pg" value="${cur==='완독'?'320':'120'}"> / 320p</div></div>
+   <div class="desc">책 소개 자리표시입니다. 실제 앱에서는 검색에서 가져온 소개 문구가 들어갑니다. 줄 간격과 서체 톤을 비교하기 위한 예시 문장입니다.</div>`;
+  const hls=`<div class="hl">하이라이트 자리표시 문장입니다. 인용구가 얼마나 읽기 좋은지 비교하기 위한 예시입니다.</div><div class="hl">두 번째 하이라이트 예시. 태그와 AI 해설이 붙는 영역입니다.</div>`;
+  return `<div class="overlay"><div class="modal"><div class="mtop">${cover(i,'mcover')}<div style="flex:1;min-width:0"><div style="display:flex"><h3 class="mt">${esc(b.t)}</h3><button class="mx" data-close>✕</button></div>
+   <div class="ca" style="font-size:13px">${esc(b.a)} · 출판사 예시 · ${b.d}</div><div class="tags"><span class="tag">${esc(b.c)}</span><span class="tag">${esc(b.o)}</span></div></div></div>
+   <div class="mtabs"><button class="${tab==='info'?'on':''}" data-tab="info">정보</button><button class="${tab==='hl'?'on':''}" data-tab="hl">하이라이트 2</button></div>
+   ${tab==='info'?info:hls}</div></div>`}
+function frameHtml(){
+  const nav=['도서','코믹스','사진집','하이라이트','통계'];
+  return `<div class="t" data-theme="${st.theme}"><div class="hd"><span class="logo">MyBooks</span><div class="nav">${nav.map(n=>`<button class="${n===navOn?'on':''}" data-nav="${n}">${n}</button>`).join('')}</div><div class="srch">제목·저자 검색</div></div>
+   ${listView()}${st.view==='modal'?modalView():''}</div>`}
+function render(){
+  btns('o-theme',THEMES,'theme');btns('o-w',WIDTHS,'w');btns('o-view',VIEWS,'view');btns('o-layout',LAYOUTS,'layout');
+  const fr=document.getElementById('frame');fr.className='frame w-'+st.w;fr.innerHTML=frameHtml();bind(fr);
+  const t=THEMES.find(x=>x.id===st.theme).name,w=WIDTHS.find(x=>x.id===st.w).name,v=VIEWS.find(x=>x.id===st.view).name,l=LAYOUTS.find(x=>x.id===st.layout).name;
+  document.getElementById('result').textContent=`디자인: ${t}\n화면 폭: ${w}\n화면: ${v}\n목록 배치: ${l}`;
+  writeHash();
+}
+function bind(fr){
+  fr.querySelectorAll('[data-open]').forEach(e=>e.onclick=()=>{modalIdx=+e.dataset.open;tab='info';confirming=false;st.view='modal';render()});
+  fr.querySelectorAll('[data-close]').forEach(e=>e.onclick=()=>{st.view='list';confirming=false;render()});
+  fr.querySelectorAll('[data-f]').forEach(e=>e.onclick=()=>{filter=e.dataset.f;render()});
+  fr.querySelectorAll('[data-nav]').forEach(e=>e.onclick=()=>{navOn=e.dataset.nav;render()});
+  fr.querySelectorAll('[data-tab]').forEach(e=>e.onclick=()=>{tab=e.dataset.tab;render()});
+  fr.querySelectorAll('[data-st]').forEach(e=>e.onchange=()=>{const s=e.dataset.st;if(s==='완독'){confirming=true}else{confirming=false;status[modalIdx]=s}render()});
+  fr.querySelectorAll('[data-ok]').forEach(e=>e.onclick=()=>{status[modalIdx]='완독';confirming=false;render()});
+  fr.querySelectorAll('[data-no]').forEach(e=>e.onclick=()=>{confirming=false;render()});
+}
+document.getElementById('copy').onclick=async()=>{const t=document.getElementById('result').textContent;try{await navigator.clipboard.writeText(t)}catch(e){}const b=document.getElementById('copy');b.textContent='복사됨';setTimeout(()=>b.textContent='결과 복사',1200)};
+window.addEventListener('hashchange',()=>{readHash();render()});
+readHash();render();
+</script>
+</body>
+</html>

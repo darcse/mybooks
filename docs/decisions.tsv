@@ -1,0 +1,2 @@
+ID	날짜	내용	출처	결과	영향 대상
+D-001	2026-12-10	마이북 디자인 톤을 라이트 전용으로 전환하고 디자인 라이브러리의 anthropic을 채택한다(후보: anthropic·custom/editorial-curator·oura 비교, 다크모드 미지원)	JW 결정, docs/prototype/design-tone.html 비교	확정	DESIGN.md, Tailwind 색·서체 토큰, 전체 화면
