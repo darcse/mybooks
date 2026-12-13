@@ -100,12 +100,8 @@ export function PhotobookDetailModal({
           <div className="flex-1 space-y-2 pt-4 text-sm text-body">
             <p>
               <strong className="text-ink">모델:</strong> {viewingPhotobook.author || '-'}
+              {viewingPhotobook.model_name2?.trim() ? ` (${viewingPhotobook.model_name2.trim()})` : ''}
             </p>
-            {viewingPhotobook.model_name2?.trim() ? (
-              <p>
-                <strong className="text-ink">모델명2:</strong> {viewingPhotobook.model_name2}
-              </p>
-            ) : null}
             <p>
               <strong className="text-ink">출판사:</strong> {viewingPhotobook.publisher || '-'}
             </p>
