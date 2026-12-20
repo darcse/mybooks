@@ -23,7 +23,7 @@
 
 ## 적용 스택 규칙
 
-stacks/tailwind.md, stacks/supabase.md, stacks/ai-api.md
+stacks/tailwind.md, stacks/supabase.md, stacks/ai-api.md, stacks/vercel.md
 
 ---
 
