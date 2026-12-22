@@ -143,11 +143,11 @@ export async function BookStats() {
             >
               {readingBooksCount}권
             </Link>
-            <Link href="/books?status=완독" className={layout.bookStatsLabel}>
+            <Link href="/books?status=완독&ownership=전체" className={layout.bookStatsLabel}>
               완독
             </Link>
             <Link
-              href="/books?status=완독"
+              href="/books?status=완독&ownership=전체"
               className={layout.bookStatsValue}
               style={{ color: 'var(--accent-blue)' }}
             >

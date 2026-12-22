@@ -43,7 +43,6 @@ export function RecentPicksSkeleton() {
         {[
           { titleW: 'w-28', thumb: 'h-14 w-10' },
           { titleW: 'w-28', thumb: 'h-14 w-10' },
-          { titleW: 'w-28', thumb: 'h-14 w-10' },
         ].map((col, i) => (
           <div key={i} className={`${layout.recentPicksCol} flex flex-col rounded-sm border border-hairline bg-surface p-5`}>
             <div className="mb-5 flex items-center justify-between pt-0.5">
@@ -63,20 +62,12 @@ export async function RecentPicks() {
   const user = await getCurrentUser();
   const isLoggedIn = Boolean(user);
 
-  const [recentPurchaseRes, readingRes, recentComicsRes] = await Promise.all([
+  const [recentPurchaseRes, recentComicsRes] = await Promise.all([
     supabase
       .from('books')
       .select('id,title,author,cover_image_url,is_adult,purchase_date')
       .not('purchase_date', 'is', null)
       .order('purchase_date', { ascending: false })
-      .limit(5),
-    supabase
-      .from('books')
-      .select('id,title,author,cover_image_url,is_adult,status')
-      .eq('status', '읽는 중')
-      .or('ownership_status.is.null,ownership_status.neq.방출')
-      .or('format.is.null,format.neq.방출')
-      .order('purchase_date', { ascending: false, nullsFirst: false })
       .limit(5),
     supabase
       .from('comics')
@@ -86,7 +77,6 @@ export async function RecentPicks() {
   ]);
 
   const recentBooks = (recentPurchaseRes.data ?? []) as Book[];
-  const readingBooks = (readingRes.data ?? []) as Book[];
   const recentComics = (recentComicsRes.data ?? []) as Comic[];
 
   return (
@@ -107,45 +97,6 @@ export async function RecentPicks() {
               <p className="py-6 text-center text-sm text-mute">등록된 도서가 없습니다.</p>
             ) : (
               recentBooks.map((book) => {
-                const isAdultAndAnon = Boolean(book.is_adult) && !isLoggedIn;
-                if (isAdultAndAnon) {
-                  return <RecentPicksAdultRow key={book.id} book={book} />;
-                }
-                return (
-                  <Link
-                    key={book.id}
-                    href={`/books?view=${book.id}`}
-                    className="flex items-center gap-3 transition-opacity hover:opacity-95"
-                  >
-                    {book.cover_image_url ? (
-                      <img
-                        src={book.cover_image_url}
-                        alt=""
-                        className="h-14 w-10 shrink-0 rounded-sm border border-hairline object-cover"
-                      />
-                    ) : (
-                      <div className="flex h-14 w-10 shrink-0 items-center justify-center rounded-sm bg-surface-elevated text-[10px] text-mute" />
-                    )}
-                    <div className="min-w-0 flex-1 overflow-hidden">
-                      <p className="truncate text-sm font-medium text-ink">{toPlainText(book.title)}</p>
-                      <p className="truncate text-xs text-mute">{formatAuthorName(book.author)}</p>
-                    </div>
-                  </Link>
-                );
-              })
-            )}
-          </div>
-        </div>
-
-        <div className={`${layout.recentPicksCol} flex flex-col rounded-sm border border-hairline bg-surface p-5`}>
-          <div className="mb-5 pt-0.5">
-            <h3 className="text-[15px] font-semibold text-ink">읽는 중인 도서</h3>
-          </div>
-          <div className="flex-1 space-y-3 pt-2">
-            {readingBooks.length === 0 ? (
-              <p className="py-6 text-center text-sm text-mute">읽는 중인 도서가 없습니다.</p>
-            ) : (
-              readingBooks.map((book) => {
                 const isAdultAndAnon = Boolean(book.is_adult) && !isLoggedIn;
                 if (isAdultAndAnon) {
                   return <RecentPicksAdultRow key={book.id} book={book} />;

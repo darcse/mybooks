@@ -2,6 +2,7 @@ import { Suspense } from 'react';
 import { BarChart3 } from 'lucide-react';
 import { BookStats, BookStatsSkeleton } from './_components/BookStats';
 import { CategoryStats, CategoryStatsSkeleton } from './_components/CategoryStats';
+import { MobileExhibition, MobileExhibitionSkeleton } from './_components/MobileExhibition';
 import { RecentPicks, RecentPicksSkeleton } from './_components/RecentPicks';
 import { DashboardTimelessSection } from './_components/DashboardTimelessSection';
 import layout from './_components/DashboardLayout.module.css';
@@ -12,10 +13,14 @@ export const preferredRegion = 'icn1';
 export default function Page() {
   const year = new Date().getFullYear();
   return (
-    <div className="mx-auto max-w-[1240px] px-4 pb-16 pt-8 sm:px-6">
-      <h1 className="mb-4 flex items-center gap-2 border-b border-hairline pb-2 text-xl font-medium text-ink">
+    <div className="mx-auto w-[min(91%,1360px)] pb-16">
+      <Suspense fallback={<MobileExhibitionSkeleton />}>
+        <MobileExhibition />
+      </Suspense>
+
+      <h2 className="mb-4 mt-12 flex items-center gap-2 border-b border-hairline pb-2 text-xl font-medium text-ink">
         <BarChart3 className="size-5 shrink-0 text-mute" strokeWidth={1.5} /> Summary
-      </h1>
+      </h2>
 
       <div className={layout.summaryRow}>
         <div className={layout.summaryBook}>

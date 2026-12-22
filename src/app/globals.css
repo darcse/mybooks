@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 :root {
-  --canvas: #faf9f5;
+  --canvas: #fcfcf9;
   --surface: #f5f4ed;
   --surface-elevated: #ffffff;
   --surface-card: #f5f4ed;
@@ -18,6 +18,8 @@
   --accent-green: #2d6b40;
   --accent-red: #a33b32;
   --accent-yellow: #7a5d10;
+  --accent-orange: #fa4215;
+  --accent-rust: #b72d0d;
   --nav-hover-bg: #e8e6dc;
   --nav-selected-bg: #e8e6dc;
 }
