@@ -22,7 +22,7 @@
 
 ## 주의사항
 
-- next 15.5.19에 npm audit critical 취약점이 있다. 15.5.31에서 해결되지만 실행 중인 개발 서버의 node_modules가 바뀌므로 JW가 서버를 끈 뒤 올린다
+- next·eslint-config-next를 15.5.31로 올렸다(2026-12-22 JW 승인). npm audit에는 next 하위 postcss와 sharp, eslint 계열 등 15건(critical 1: cross-spawn, Windows 전용)이 남아 있다. `npm audit fix`는 아직 하지 않았다
 - 비로그인 성인 도서 차단은 화면에서만 한다. books·comics 목록 조회는 데이터를 그대로 내려주므로 완전 차단은 RLS 변경이 필요하다(JW 결정)
 - 라이트 대비 보류 항목(2026-12-11 JW): ReadingYearlyChart fillOpacity 0.15·0.35, 장식 아이콘 text-mute/40, 어두운 표지 폴백 위 흰색
 - 세리프 미적용으로 남긴 곳: ExternalBookSearchSection, 포토북·만화 제목
@@ -32,5 +32,5 @@
 ## 다음 첫 액션
 
 1. JW가 위 '못 본 항목'을 확인하면 해당 passes를 true로 바꾸고 커밋·푸시한다
-2. JW가 승인하면 개발 서버를 끈 상태에서 `npm install next@15.5.31 eslint-config-next@15.5.31` 후 build:check로 확인한다
+2. JW가 승인하면 개발 서버를 끈 상태에서 `npm audit fix`(--force 금지, next 16으로 올라간다) 후 build:check로 확인한다
 3. 문제가 보고되면 `git show`로 T-018·T-019 커밋에서 해당 파일부터 본다
