@@ -16,7 +16,7 @@
   - Claude (`claude-sonnet-5`, `lib/anthropic.ts`) — 하이라이트 AI 해설 (`/api/highlight-explanation`)
   - Gemini (`gemini-3.5-flash-lite`, `lib/gemini.ts`) — 도서 추천, 연도별 독서 통계 코멘트, 월간 리뷰 코멘트
 - External API: YES24 Open API (도서 검색·상세, 서버 전용 키 `YES24_API_KEY`)
-- Font: Inter (ss03 feature flag 필수)
+- Font: Pretendard (npm `pretendard` 패키지, 구글 폰트 미사용)
 - dev 런처: Tauri 웹뷰(macOS). JW가 띄우며 에이전트는 실행·종료하지 않는다
 
 ---
@@ -226,7 +226,7 @@ mybooks는 라이트 단일 테마다(다크모드·테마 토글 없음). 디�
 ### 테마
 
 - 라이트 전용. `theme-mode`·`prefers-color-scheme` 분기와 `dark:` 접두를 쓰지 않는다
-- 서체: 본문·UI는 Inter, 책 제목·모달 제목은 Pretendard(`font-title`). 세리프는 쓰지 않는다
+- 서체: 제목·본문·UI 모두 Pretendard. 세리프는 쓰지 않는다
 
 - **elevation은 배경색으로만** — drop shadow 절대 사용 금지
   - 페이지 배경: `--canvas`
@@ -235,7 +235,6 @@ mybooks는 라이트 단일 테마다(다크모드·테마 토글 없음). 디�
   - 인터랙티브 요소: `--surface-card`
 - **primary CTA는 흰색 단일** — `bg-white text-black` pill 형태, 뷰포트당 1개
 - **accent 색상은 일러스트 전용** — 버튼·텍스트·chrome에 사용 금지
-- **Inter ss03 필수** — `font-feature-settings: "calt", "kern", "liga", "ss03"` body에 전역 적용
 - **border-radius** — 카드 6px, 버튼 9999px(pill), 인풋 8px
 - **카드 패딩** — 16px (일반) / 24px (feature 카드), 32px 이상 금지
 - 차트: Recharts 대신 SVG + CSS 변수 사용

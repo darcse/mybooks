@@ -34,15 +34,13 @@
   --color-ash: var(--ash);
   --color-primary: var(--primary);
   --color-on-primary: var(--on-primary);
-  --font-sans: var(--font-inter);
-  --font-title: "Pretendard Variable", Pretendard, var(--font-inter), system-ui, sans-serif;
+  --font-sans: "Pretendard Variable", Pretendard, system-ui, sans-serif;
 }
 
 body {
   background: var(--canvas);
   color: var(--body);
-  font-family: var(--font-inter), system-ui, sans-serif;
-  font-feature-settings: "calt", "kern", "liga", "ss03";
+  font-family: "Pretendard Variable", Pretendard, system-ui, sans-serif;
 }
 
 @layer utilities {

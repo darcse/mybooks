@@ -283,7 +283,7 @@ export function BookList({
                     )}
                   </div>
                   <div className="min-w-0 flex-1 overflow-hidden pt-1">
-                    <h3 className="font-title text-sm font-medium text-ink">
+                    <h3 className="text-sm font-medium text-ink">
                       <button type="button" className="block w-full truncate cursor-pointer text-left focus-visible:-outline-offset-2!">
                         {toPlainText(book.title)}
                       </button>

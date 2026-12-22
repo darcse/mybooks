@@ -404,7 +404,7 @@ export function BookDetailModal({
         >
           &times;
         </button>
-        <h2 id={titleId} className="mb-4 pr-8 font-title text-xl font-medium text-ink">
+        <h2 id={titleId} className="mb-4 pr-8 text-xl font-medium text-ink">
           {toPlainText(viewingBook.title)}
         </h2>
         <div className="mb-6 flex flex-col gap-6 border-b border-hairline pb-6 sm:flex-row">

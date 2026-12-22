@@ -176,7 +176,7 @@ export function ReadingStatsOverview({
                       />
                     )}
                     <div className="flex-1 min-w-0">
-                      <p className="font-title text-sm font-medium truncate">
+                      <p className="text-sm font-medium truncate">
                         {book.title}
                       </p>
                       <p className="text-xs text-mute truncate">
