@@ -1,0 +1,28 @@
+{
+  "id": "T-021",
+  "reason": "spec-change",
+  "origin": "JW 요청(2026-12-22): 전부 프리텐다드로 통일",
+  "review": "none",
+  "feature_id": "UX-011",
+  "goal": "앱 전체 서체를 Pretendard 하나로 통일하고 Inter를 제거한다.",
+  "context": "T-020에서 제목만 Pretendard로 바꿨다. D-004 참조. 플래너 직접 구현.",
+  "scope": {
+    "in": [
+      "src/app/layout.tsx",
+      "src/app/globals.css",
+      "font-title을 쓰던 파일",
+      "서체 문서"
+    ],
+    "out": [
+      "글자 크기·굵기",
+      "레이아웃·색"
+    ]
+  },
+  "done": [
+    "Inter와 구글 폰트가 코드와 빌드 결과에 없다",
+    "모든 화면이 Pretendard를 쓴다",
+    "tsc·lint·build:check 통과"
+  ],
+  "status": "done",
+  "result": "변경 요약: next/font/google(Inter)과 ss03 설정 제거, --font-sans와 body를 Pretendard로 변경, 필요 없어진 font-title 토큰·클래스 20곳 제거, 문서 갱신.\n\n검증: tsc·lint·build:check 통과, 빌드 결과에 Inter·Noto 폰트 없음."
+}

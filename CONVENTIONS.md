@@ -193,12 +193,13 @@ YES24_API_KEY=
 ## 디자인 시스템 — Anthropic 라이트 (D-001)
 
 mybooks는 라이트 단일 테마다(다크모드·테마 토글 없음). 디자인 기준은 루트 **DESIGN.md**(디자인 라이브러리 anthropic 복사본, 하단 '프로젝트 적용 메모' 포함)를 우선 참조한다.
+**움직이는 서재 개편(D-005~D-010)**: 홈·도서 목록·도서 상세는 `docs/design/moving-library/DESIGN-BRIEF.md`와 `docs/prototype/mobile.html`(B 구도)을 DESIGN.md보다 우선한다.
 아래 컴포넌트 규칙 중 Raycast 시절의 흰색 CTA·radius 등은 화면별 적용 TASK에서 DESIGN.md 기준으로 바꾸기 전까지 현행 코드 기준이다.
 
 ### 색상 토큰 (src/app/globals.css :root)
 
 ```css
---canvas:          #faf9f5;   /* 최하단 배경 */
+--canvas:          #fcfcf9;   /* 최하단 배경 */
 --surface:         #f5f4ed;   /* 기본 카드 배경 */
 --surface-elevated:#ffffff;   /* 카드 안 내용 박스·입력 필드 */
 --surface-card:    #f5f4ed;
@@ -215,6 +216,8 @@ mybooks는 라이트 단일 테마다(다크모드·테마 토글 없음). 디�
 --accent-green:    #2d6b40;
 --accent-red:      #a33b32;
 --accent-yellow:   #7a5d10;
+--accent-orange:   #fa4215;   /* 모빌 추·큰 순번·진행선 */
+--accent-rust:     #b72d0d;   /* 주황 계열의 작은 글자 */
 ```
 
 ### 테마
@@ -222,13 +225,13 @@ mybooks는 라이트 단일 테마다(다크모드·테마 토글 없음). 디�
 - 라이트 전용. `theme-mode`·`prefers-color-scheme` 분기와 `dark:` 접두를 쓰지 않는다
 - 서체: 제목·본문·UI 모두 Pretendard. 세리프는 쓰지 않는다
 
-- **elevation은 배경색으로만** — drop shadow 절대 사용 금지
+- **elevation은 배경색으로만** — drop shadow 사용 금지. 예외: 책 표지(D-006)
   - 페이지 배경: `--canvas`
   - 일반 카드: `--surface` + 1px `--hairline` 테두리
   - 모달/elevated 카드: `--surface-elevated`
   - 인터랙티브 요소: `--surface-card`
 - **primary CTA는 흰색 단일** — `bg-white text-black` pill 형태, 뷰포트당 1개
-- **accent 색상은 일러스트 전용** — 버튼·텍스트·chrome에 사용 금지
+- **accent 색상은 일러스트 전용** — 버튼·텍스트·chrome에 사용 금지. 예외: `--accent-orange`는 모빌 추·순번·진행선, `--accent-rust`는 그에 딸린 작은 글자(D-006)
 - **border-radius** — 카드 6px, 버튼 9999px(pill), 인풋 8px
 - **카드 패딩** — 16px (일반) / 24px (feature 카드), 32px 이상 금지
 - 차트: Recharts 대신 SVG + CSS 변수 사용

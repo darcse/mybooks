@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>mybooks 모빌 시안</title>
+<link rel="stylesheet" href="../../node_modules/pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css">
+<style>
+:root{--paper:#fcfcf9;--ink:#161716;--quiet:#666762;--line:#d8d9d3;--orange:#fa4215;--rust:#b72d0d}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 "Pretendard Variable",Pretendard,system-ui,sans-serif;letter-spacing:-.015em;word-break:keep-all;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+button{font:inherit;letter-spacing:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+h1,p{margin:0}
+:focus-visible{outline:2px solid #1651bc;outline-offset:4px}
+.wrap{width:min(91%,1360px);margin:auto}
+
+header{display:flex;align-items:center;height:72px;border-bottom:1.5px solid var(--ink)}
+.logo{font-size:30px;font-weight:820;letter-spacing:-.06em;line-height:1}
+nav{display:flex;gap:clamp(20px,3.2vw,48px);margin:0 auto;font-size:16px;font-weight:560}
+.apps{display:flex;align-items:center;gap:16px;color:var(--quiet);font-size:14px}
+.apps svg{display:block}
+
+.hero{position:relative}
+.intro{position:absolute;z-index:3;left:0;top:26px}
+h1{font-size:clamp(36px,4.5vw,64px);font-weight:760;line-height:1.08;letter-spacing:-.06em}
+h1 sup{font-size:.42em;font-weight:680;color:var(--orange);letter-spacing:-.03em;vertical-align:top;position:relative;top:.1em;margin-left:.22em}
+.intro p{margin-top:10px;color:var(--quiet)}
+.intro p a{color:var(--ink);font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.view{display:flex;align-items:center;gap:16px;margin-top:4px;font-size:14px;color:var(--quiet)}
+.view button{display:flex;align-items:center;gap:6px;min-height:36px}
+.view .on{color:var(--ink);font-weight:700}
+.view .pause{border-left:1px solid var(--line);padding-left:16px;min-height:20px}
+.tally{position:absolute;z-index:3;right:0;top:34px;display:grid;grid-template-columns:auto auto;gap:4px 22px;align-items:baseline;color:var(--quiet);font-variant-numeric:tabular-nums}
+.tally b{font-size:19px;font-weight:620;color:var(--ink);text-align:right;letter-spacing:-.03em}
+
+/* 무대: 화면 높이에 맞춰 줄어 캡션까지 첫 화면에 들어온다 */
+.stage{position:relative;margin:auto;width:min(100%,max(720px,calc((100svh - 196px) * var(--ratio))));aspect-ratio:var(--ratio);container-type:inline-size}
+.g,.stage svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.stage svg{overflow:visible}
+.g{transform-origin:var(--o);animation:sway var(--d) ease-in-out var(--s,0s) infinite alternate}
+@keyframes sway{from{transform:rotate(calc(var(--a) * -1))}to{transform:rotate(var(--a))}}
+.stage:has(.book:hover) .g,.stage:has(.book:focus-visible) .g,.paused .g{animation-play-state:paused}
+.book{position:absolute;pointer-events:auto;transform:translateX(-50%);display:block}
+.cover{display:block;width:100%;position:relative;border-radius:2px 1px 1px 2px;background:#e9e8e1;transition:transform .35s cubic-bezier(.2,.7,.2,1);transform-origin:50% 0;
+  box-shadow:0 0 0 .5px #16171633,1px 1px #f6f3ea,2px 2px #c5bcae,3px 3px #f0ebdf,4px 4px #b9b1a5,8px 14px 16px -8px #2a211a4d,16px 34px 44px -18px #2a211a3d}
+.cover img{display:block;width:100%;height:100%;object-fit:cover;border-radius:inherit}
+.cover:after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(90deg,#0003,#fff0 1.4%,#fff3 2.6%,#0002 3.8%,#fff0 5.4%)}
+.cover.text{display:flex;flex-direction:column;justify-content:space-between;padding:12% 11%;background:#deded5}
+.cover.text b{font-size:clamp(12px,1.75cqw,22px);line-height:1.22;letter-spacing:-.04em;font-weight:720}
+.cover.text small{font-size:clamp(10px,1.05cqw,13px);color:#4c4d48}
+.book:hover .cover,.book:focus-visible .cover,.book.lit .cover{transform:scale(1.03)}
+.tag text{font-weight:580;fill:var(--ink);letter-spacing:-.02em;transition:fill .2s}
+.lit .tag text{fill:var(--rust)}
+
+.ledger{border-top:1.5px solid var(--ink);display:grid;grid-template-columns:repeat(4,1fr);gap:28px;padding:18px 0 28px}
+.ledger a{display:grid;grid-template-columns:auto 1fr;column-gap:14px;align-items:baseline;align-content:start}
+.ledger i{font-style:normal;font-size:clamp(20px,2vw,28px);font-weight:640;letter-spacing:-.045em;color:var(--orange);line-height:1.2;font-variant-numeric:tabular-nums}
+.ledger b{font-size:clamp(17px,1.6vw,23px);font-weight:720;letter-spacing:-.045em;line-height:1.26;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.ledger small{grid-column:2;font-size:14px;line-height:1.45;color:var(--quiet);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ledger .sub{color:var(--ink)}
+.ledger a.lit b{text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:5px}
+
+#panel{position:fixed;z-index:9;left:50%;bottom:14px;transform:translateX(-50%);display:flex;align-items:center;gap:4px;background:#20211f;color:#fafaf8;border-radius:30px;padding:6px 10px;font-size:13px;white-space:nowrap}
+#panel span{color:#ff9872;margin:0 6px}
+#panel button,#panel select{font:inherit;color:inherit;background:none;border:0;border-radius:20px;padding:6px 12px;min-height:32px}
+#panel select{background:#3b3c38;color-scheme:dark;margin-left:6px}
+#panel .on{background:#fff;color:#161716}
+#phone{position:fixed;z-index:8;inset:0;background:#161716b3;display:grid;place-items:center}
+#phone iframe{width:390px;height:min(844px,calc(100vh - 90px));margin-bottom:50px;border:0;border-radius:26px;background:var(--paper)}
+[hidden]{display:none!important}
+.framed #panel{display:none}
+
+@media(max-width:1000px){.apps svg{display:none}}
+@media(max-width:740px){
+  header{height:auto;flex-wrap:wrap;padding:14px 0 8px;gap:8px}
+  .logo{font-size:26px}.apps{margin-left:auto}
+  nav{order:3;width:100%;justify-content:space-between;font-size:15px;min-height:32px;align-items:center}
+  .intro{position:static;padding-top:22px}.intro p{font-size:14px;margin-top:6px}
+  h1{font-size:40px}
+  .tally{top:26px;font-size:13px;gap:0 12px}.tally b{font-size:16px}
+  .stage{width:100%;margin-top:-4px}
+  .cover{box-shadow:0 0 0 .5px #16171633,1px 1px #f0ebdf,2px 2px #b9b1a5,4px 8px 10px -5px #2a211a4d,8px 16px 22px -10px #2a211a33}
+  .ledger{grid-template-columns:1fr 1fr;gap:18px 14px}.ledger a{column-gap:9px}.ledger small{font-size:13px}
+}
+@media(prefers-reduced-motion:reduce){.g{animation:none}.cover{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="logo" href="#">mybooks</a>
+    <nav aria-label="주 메뉴"><a href="#">Books</a><a href="#">Comics</a><a href="#">Photobook</a><a href="#">Archive</a></nav>
+    <div class="apps" id="apps"></div>
+  </header>
+  <section class="hero" id="hero"></section>
+</div>
+<div id="panel" role="group" aria-label="시안 전환">
+  <span>구도</span><button data-c="A">A 원안</button><button data-c="B">B 계단</button>
+  <select id="scene" aria-label="장면">
+    <option value="now">지금 내 서재 (읽는 중 3권)</option>
+    <option value="seven">읽는 중 7권일 때</option>
+    <option value="daily">읽는 책이 없는 날</option>
+    <option value="few">보유 2권뿐일 때</option>
+    <option value="edge">표지 없음 · 긴 제목</option>
+  </select>
+  <button id="mobileBtn" aria-pressed="false">휴대폰 폭</button>
+</div>
+<div id="phone" hidden></div>
+<script>
+/*GEOMETRY*/
+// 좌표는 가로 1200 기준. beam은 매단 점(top)에서 줄로 내려와 회전축(piv)에서 균형을 잡는다.
+const LAYOUTS={
+ A:{h:650,tag:19,root:{piv:[606,118],top:[606,0],amp:.8,dur:13,
+   line:'M262 196L606 118L1040 188',joints:[[332,180],[790,148],[1040,188]],
+   weights:'<path d="M262 196C214 170 150 168 116 200C100 217 95 234 84 250C132 261 182 250 210 226C229 209 244 199 262 196Z" fill="#1a1b1a"/><circle cx="1084" cy="196" r="46" fill="#fa4215"/>',
+   kids:[
+    {top:[332,180],piv:[332,298],amp:1.5,dur:9,line:'M212 282L452 314',joints:[[212,282],[452,314]],
+     kids:[{k:0,top:[212,282],y:334,w:190},{k:1,top:[452,314],y:394,w:146}]},
+    {top:[790,148],piv:[790,214],amp:1.3,dur:10.5,line:'M696 203L966 234',joints:[[696,203],[966,234]],
+     kids:[{k:2,top:[696,203],y:258,w:238},{k:3,top:[966,234],y:328,w:164}]}]}},
+ B:{h:650,tag:19,root:{piv:[470,98],top:[470,0],amp:.7,dur:14,
+   line:'M232 158Q346 98 470 98Q700 98 1000 122',joints:[[232,158],[800,107]],
+   weights:'<circle cx="1036" cy="126" r="38" fill="#fa4215"/>',
+   kids:[
+    {k:0,top:[232,158],y:246,w:250},
+    {top:[800,107],piv:[800,206],amp:1.2,dur:10.5,line:'M560 196Q690 196 800 206Q890 214 968 240',joints:[[560,196],[968,240]],
+     kids:[{k:1,top:[560,196],y:338,w:166},
+      {top:[968,240],piv:[968,304],amp:1.7,dur:8.5,line:'M838 292Q900 293 968 304Q1030 314 1082 334',joints:[[838,292],[1082,334]],
+       weights:'<path d="M1082 334C1108 338 1150 332 1174 302C1186 287 1190 275 1197 260C1160 262 1127 277 1107 302C1097 316 1091 327 1082 334Z" fill="#1a1b1a"/>',
+       kids:[{k:2,top:[838,292],y:350,w:182},{k:3,top:[1082,334],y:404,w:130}]}]}]}},
+ M:{h:1510,tag:44,root:{piv:[600,92],top:[600,0],amp:.8,dur:13,
+   line:'M250 196L600 92L1050 176',joints:[[250,196],[880,144]],
+   weights:'<circle cx="1108" cy="188" r="62" fill="#fa4215"/>',
+   kids:[
+    {k:0,top:[250,196],y:290,w:330},
+    {top:[880,144],piv:[880,250],amp:1.2,dur:10,line:'M690 228L980 262',joints:[[690,228],[980,262]],
+     kids:[{k:1,top:[690,228],y:350,w:246},
+      {top:[980,262],piv:[980,812],amp:1,dur:9,line:'M396 866L980 812L1062 804',joints:[[560,851],[1062,804]],
+       weights:'<path d="M396 866C340 830 254 838 212 890C194 914 188 940 176 964C240 974 304 954 340 914C362 888 376 872 396 866Z" fill="#1a1b1a"/>',
+       kids:[{k:2,top:[560,851],y:970,w:344},{k:3,top:[1062,804],y:924,w:232}]}]}]}}
+};
+/*END*/
+const A=(p,s)=>'https://image.aladin.co.kr/product/'+p+'/cover500/'+s,Y=id=>'https://image.yes24.com/goods/'+id+'/L';
+const B={
+ classic:['한번 시작하면 잠들 수 없는 클래식','윤진,이현도,이민규 저',Y(176539324)],
+ fascism:['파시즘 - 열정과 광기의 정치 혁명','로버트 O. 팩스턴',A('33953/63','k992930438_1.jpg')],
+ cosmos:['코스모스 - 특별판','칼 세이건',A('87/9','s412032094_1.jpg')],
+ brave:['멋진 신세계','올더스 헉슬리',Y(137532638)],
+ yome:['축복하는 요메쿠비, ‘괴민연’에서의 기록과 추리','미쓰다 신조',Y(199130601)],
+ mimi:['미미소기','미쓰다 신조',Y(196020372)],
+ oz:['초판본 오즈의 마법사 - 1900년 오리지널 초판본 표지디자인','라이먼 프랭크 바움',A('37207/22','k672031496_1.jpg')],
+ demian:['데미안 - 1919년 오리지널 초판본 표지디자인','헤르만 헤세',A('24943/38','s522032090_1.jpg')],
+ alice:['이상한 나라의 앨리스 - 1865년 오리지널 초판본 표지디자인','루이스 캐럴',A('36159/53','k792038786_1.jpg')],
+ poem:['하늘과 바람과 별과 시 : 1955년 정음사 오리지널 초판본 표지 디자인 (반양장)','윤동주',A('35363/48','k972035997_1.jpg')],
+ anne:['빨강 머리 앤','루시 모드 몽고메리',A('37207/23','k642031496_2.jpg')]
+};
+const nocover=b=>[b[0],b[1],''];
+const SCENES={
+ now:{t:'나의 컬렉션',p:'읽는 중 3권 · 최근 구입 1권',s:[B.classic,B.fascism,B.cosmos,B.brave]},
+ seven:{t:'읽는 중',p:'7권 중 4권 전시 · <a href="#">모두 보기</a>',s:[B.brave,B.mimi,B.cosmos,B.anne]},
+ daily:{t:'오늘의 소장전',p:'12월 22일의 네 권',s:[B.oz,B.demian,B.alice,B.poem]},
+ few:{t:'나의 컬렉션',p:'읽는 중 1권 · 최근 구입 1권',s:[B.cosmos,B.classic,null,null]},
+ edge:{t:'나의 컬렉션',p:'읽는 중 2권 · 최근 구입 2권',s:[B.yome,nocover(B.brave),B.poem,nocover(B.oz)]}
+};
+const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const pad=n=>String(n+1).padStart(2,'0');
+const split=t=>{const m=t.match(/^(.+?) [-:] (.+)$/);return m?[m[1],m[2]]:[t,'']};
+const q=new URLSearchParams(location.search),narrow=matchMedia('(max-width:740px)');
+let comp=q.get('c')||'A',scene=q.get('s')||'now',paused=false;
+if(q.has('framed'))document.body.classList.add('framed');
+
+function mobile(L,set){
+ const H=L.h,sm=H>1000,sw=w=>sm?w*2:w,pct=(x,y)=>x/12+'% '+y/H*100+'%';
+ const svg=s=>'<svg viewBox="0 0 1200 '+H+'" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+s+'</svg>';
+ const wire=(d,w)=>'<path d="'+d+'" stroke="#1a1b1a" stroke-width="'+sw(w)+'"/>';
+ const dot=([x,y],r=3.2)=>'<circle cx="'+x+'" cy="'+y+'" r="'+sw(r)+'" fill="#1a1b1a"/>';
+ const group=(o,a,d,s,inner,cls='',data='')=>'<div class="g '+cls+'" '+data+' style="--o:'+pct(...o)+';--a:'+a+'deg;--d:'+d+'s;--s:'+s+'s">'+inner+'</div>';
+ function book(n){
+  const b=set[n.k],[x,y0]=n.top,f=L.tag;
+  if(!b)return svg(wire('M'+x+' '+y0+'V'+(y0+34),1.3)+'<circle cx="'+x+'" cy="'+(y0+34+sw(4))+'" r="'+sw(4)+'" stroke="#1a1b1a" stroke-width="'+sw(1.4)+'"/>');
+  const r=sw(3.4),dx=sm?88:52,dy=sm?58:34;
+  const art=b[2]?'<span class="cover" style="aspect-ratio:.69"><img alt="" src="'+b[2]+'"></span>':'<span class="cover text" style="aspect-ratio:.69"><b>'+esc(split(b[0])[0])+'</b><small>'+esc(b[1])+'</small></span>';
+  return group(n.top,1.25,5.6+n.k*.7,-(n.k*2.3+1),
+   svg(wire('M'+x+' '+y0+'V'+(n.y-r*2),1.3)+'<circle cx="'+x+'" cy="'+(n.y-r)+'" r="'+r+'" stroke="#1a1b1a" stroke-width="'+sw(1.4)+'"/>'+
+    '<g class="tag"><path d="M'+(x-dx+4)+' '+(n.y-dy)+'L'+(x-r*2)+' '+(n.y-r-2)+'" stroke="#1a1b1a" stroke-width="'+sw(.9)+'"/><text x="'+(x-dx-2)+'" y="'+(n.y-dy+f*.34)+'" text-anchor="end" font-size="'+f+'">'+pad(n.k)+'</text></g>')+
+   '<a class="book" href="#" data-w="'+n.w+'" aria-label="'+esc(b[0])+' 상세" style="left:'+x/12+'%;top:'+n.y/H*100+'%;width:'+n.w/12+'%">'+art+'</a>','','data-k="'+n.k+'"');
+ }
+ function beam(n,parent){
+  const body=svg(wire(n.line,2.6)+(n.weights||'')+n.joints.map(j=>dot(j)).join('')+dot(n.piv,parent?3.6:5.4))+n.kids.map(c=>'k'in c?book(c):beam(c,n)).join('');
+  const inner=group(n.piv,n.amp,n.dur,parent?-3:0,body);
+  const string=svg(wire('M'+n.top.join(' ')+'V'+n.piv[1],1.5));
+  // 부모 막대가 기울어도 줄은 수직을 지키도록 같은 주기로 되돌린다
+  return parent?group(n.top,-parent.amp,parent.dur,parent===L.root?0:-3,string+inner):string+inner;
+ }
+ return '<div class="stage" style="--ratio:'+1200/H+'">'+beam(L.root)+'</div>';
+}
+const ico=(d,s=17)=>'<svg width="'+s+'" height="'+s+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+d+'</svg>';
+document.getElementById('apps').innerHTML=ico('<path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z"/>')+ico('<path d="M3 14v-2a9 9 0 0118 0v2M3 14h4v7H5a2 2 0 01-2-2zM21 14h-4v7h2a2 2 0 002-2z"/>')+ico('<path d="M12 20h9M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/>')+ico('<path d="M3 17l6-6 4 4 8-8M15 7h6v6"/>')+'<span>로그아웃</span>';
+
+function render(){
+ const S=SCENES[scene],n=S.s.filter(Boolean).length;
+ document.getElementById('hero').innerHTML=
+ '<div class="intro"><h1>'+S.t+'<sup>'+n+'</sup></h1><p>'+S.p+'</p><div class="view"><button class="on">'+ico('<path d="M3 4h18v16H3zM3 16l5-5 4 4 3-3 6 5"/>',16)+'전시</button><button>'+ico('<path d="M8 5h13M8 12h13M8 19h13M3 5h.5M3 12h.5M3 19h.5"/>',16)+'목록</button><button class="pause" id="pause"></button></div></div>'+
+ '<div class="tally"><span>보유</span><b>'+(scene==='few'?2:287)+'</b><span>완독</span><b>'+(scene==='few'?0:187)+'</b></div>'+
+ mobile(narrow.matches?LAYOUTS.M:LAYOUTS[comp],S.s)+
+ '<div class="ledger">'+S.s.map((b,k)=>{if(!b)return '';const[t,s]=split(b[0]);return '<a href="#" data-k="'+k+'"><i>'+pad(k)+'</i><b>'+esc(t)+'</b>'+(s?'<small class="sub">'+esc(s)+'</small>':'')+'<small>'+esc(b[1])+'</small></a>'}).join('')+'</div>';
+ document.querySelectorAll('.cover img').forEach(img=>{
+  const fit=()=>{const r=img.naturalWidth/img.naturalHeight;if(!r)return;const a=img.closest('.book');
+   img.parentNode.style.aspectRatio=r;a.style.width=a.dataset.w*Math.min(1.25,Math.max(.9,Math.sqrt(r/.69)))/12+'%'};
+  img.complete?fit():img.addEventListener('load',fit)});
+ document.querySelectorAll('[data-c]').forEach(b=>b.classList.toggle('on',b.dataset.c===comp));
+ document.getElementById('scene').value=scene;setPause();
+}
+function setPause(){
+ document.body.classList.toggle('paused',paused);
+ const b=document.getElementById('pause');b.textContent=paused?'움직이기':'멈추기';
+}
+const light=(e,on)=>{const t=e.target.closest?.('[data-k]');if(t)document.querySelectorAll('[data-k="'+t.dataset.k+'"]').forEach(x=>{x.classList.toggle('lit',on);x.querySelector?.('.book')?.classList.toggle('lit',on)})};
+for(const[n,on]of[['mouseover',1],['focusin',1],['mouseout',0],['focusout',0]])document.addEventListener(n,e=>light(e,!!on));
+function phone(){
+ const p=document.getElementById('phone'),b=document.getElementById('mobileBtn'),open=b.getAttribute('aria-pressed')==='true';
+ p.hidden=!open;p.innerHTML=open?'<iframe title="휴대폰 폭 미리보기" src="?framed&s='+scene+'"></iframe>':'';b.classList.toggle('on',open);
+}
+document.addEventListener('click',e=>{
+ if(e.target.closest('a[href="#"]'))e.preventDefault();
+ const c=e.target.closest('[data-c]');if(c){comp=c.dataset.c;render()}
+ if(e.target.closest('#pause')){paused=!paused;setPause()}
+ const m=e.target.closest('#mobileBtn');if(m){m.setAttribute('aria-pressed',m.getAttribute('aria-pressed')!=='true');phone()}
+ if(e.target.id==='phone'){document.getElementById('mobileBtn').setAttribute('aria-pressed','false');phone()}
+});
+document.getElementById('scene').addEventListener('change',e=>{scene=e.target.value;render();phone()});
+narrow.addEventListener('change',render);
+render();
+</script>
+</body>
+</html>

@@ -1,28 +1,42 @@
 {
-  "id": "T-021",
+  "id": "T-022",
   "reason": "spec-change",
-  "origin": "JW 요청(2026-12-22): 전부 프리텐다드로 통일",
-  "review": "none",
-  "feature_id": "UX-011",
-  "goal": "앱 전체 서체를 Pretendard 하나로 통일하고 Inter를 제거한다.",
-  "context": "T-020에서 제목만 Pretendard로 바꿨다. D-004 참조. 플래너 직접 구현.",
+  "origin": "JW 요청(2026-12-22): 움직이는 서재 개편, 모빌 시안 B 구도 확정, 구현은 Cursor 워커",
+  "review": "codex",
+  "feature_id": "UX-012",
+  "goal": "홈 상단에 실제 소장 표지로 만든 움직이는 모빌 전시(B 구도)를 추가하고, Recent Picks의 '읽는 중인 도서' 열을 대신하게 한다.",
+  "context": "[기준] docs/prototype/mobile.html이 좌표·움직임·글자 크기·간격의 원본이다. LAYOUTS.B(데스크톱)와 LAYOUTS.M(740px 이하)만 쓴다. A 구도, 하단 #panel, #phone, SCENES 예시 데이터, 헤더 마크업은 옮기지 않는다. 원칙은 docs/design/moving-library/DESIGN-BRIEF.md 2·3절, 결정은 docs/decisions.tsv D-005~D-010.\n[구조] 조회·선정은 서버 컴포넌트, 상호작용은 클라이언트 컴포넌트로 나눈다. 권장 파일: src/app/_components/{MobileExhibition.tsx(서버), MovingLibrary.tsx(클라이언트), MovingLibrary.module.css, mobileLayouts.ts(좌표), exhibition.ts(순수 선정 함수)}, src/lib/cover.ts. 시안의 innerHTML 문자열 조립은 JSX로 옮긴다. dangerouslySetInnerHTML 금지.\n[보유 도서 조건] BookStats와 같게 ownership_status·format·status 중 하나라도 '방출'이면 제외한다(null은 보유). 비로그인이면 is_adult=true를 서버 쿼리에서 제외해 표지·제목이 HTML이나 RSC 응답에 없게 하고, 읽는 중 권수에서도 뺀다. 로그인 판정은 getCurrentUser().\n[선정] 읽는 중 수를 n이라 한다. n>=4: 제목 '읽는 중', 구입일 최신순 4권. n>=5면 'N권 중 4권 전시 · 모두 보기'(/books?status=읽는중). n=1~3: '나의 컬렉션', 읽는 책 뒤에 최근 구입한 보유 도서로 채움(id 중복 금지), 문구 '읽는 중 n권 · 최근 구입 m권'(m이 0이면 뒤 생략). n=0: '오늘의 소장전', 문구 'M월 D일의 전시'. 오늘의 소장전은 보유 도서 id만 조회해 hash(한국 날짜 문자열 + id) 순위 상위 4권을 고른 뒤 그 4권만 상세 조회한다(표지 있는 책 우선, Math.random 금지, 날짜는 src/lib/date.ts의 toKstDate). 구입일이 같으면 id 내림차순. 제목 옆 위첨자는 전시한 권수. 4권 미만이면 남는 고리는 시안의 빈 고리로 둔다.\n[빈 상태·오류] 보유 도서가 0권이면 '오늘의 소장전' 제목과 빈 모빌, '등록된 도서가 없습니다.'를 보이고 로그인 시에만 /books로 가는 '도서 등록하러 가기' 링크를 둔다. 조회 오류는 빈 서재로 보이지 않게 별도 문구로 구분한다. 로딩 자리표시자에는 빈 서재 문구를 넣지 않는다.\n[표지] 보유 표지 대부분이 알라딘 /coversum/(폭 85px)이다. image.aladin.co.kr 주소의 /coversum/·/cover200/·/cover/ 경로 조각만 /cover500/으로 바꾸는 함수를 src/lib/cover.ts에 둔다. DB 값은 바꾸지 않는다. 로드 실패나 알라딘의 0크기 응답이면 원본 주소, 그것도 실패하면 제목·저자 대체 표지 순으로 넘어간다. next/image 대신 기존처럼 img를 쓴다(호스트가 여러 곳). 실제 비율은 naturalWidth/naturalHeight로 맞추고(시안의 fit 계산), hydration 전에 이미 로드된 이미지(img.complete)와 이미 실패한 이미지도 처리한다.\n[반응형] 데스크톱·모바일 구도를 둘 다 서버에서 렌더하고 CSS display로 전환해 hydration 깜박임을 막는다. 숨은 쪽 이미지를 받지 않게 loading='lazy'를 쓴다. 무대는 헤더 바로 아래에서 줄이 시작하도록 위 여백 없이 붙이고, 무대 폭은 시안처럼 화면 높이에 맞춰 줄인다.\n[움직임] 시안처럼 위치와 회전을 분리하고 줄은 부모 막대와 반대로 회전시켜 수직을 유지한다. 책 링크의 hover·focus-visible과 '멈추기' 버튼에서 정지. prefers-reduced-motion에서는 animation:none이며 멈추기 버튼도 숨긴다(globals.css의 전역 규칙은 iteration-count를 1로 만들므로 의존하지 않는다).\n[글자] 제목은 toPlainText, 저자는 formatAuthorName을 거친다. ' - ' 또는 ' : ' 첫 구분에서 본제목과 부제를 나누고 본제목은 2줄까지. 표지와 캡션은 같은 /books?view={id}로 가며, 한쪽 hover·focus 때 짝을 함께 강조한다.\n[전환] 전시/목록 버튼은 aria-pressed를 갖는다. 목록은 전시 중인 같은 책을 행으로(작은 표지, 제목·저자, 카테고리, 형태, 발매일, 상태) 보이며 읽는 중이고 total_pages>0일 때만 진행률을 붙인다(0~100 범위).\n[수치] 오른쪽 위 보유·완독 수는 BookStats와 같은 값이다. 보유→/books?ownership=보유중, 완독→/books?status=완독&ownership=전체. BookStats의 기존 완독 링크 2개도 ownership=전체를 붙여 표시 수와 목록 수를 맞춘다(목록 기본값이 보유중이라 지금은 어긋난다).\n[색] globals.css의 --canvas를 #fcfcf9로 바꾸고 --accent-orange #fa4215, --accent-rust #b72d0d를 추가한다. layout.tsx themeColor와 manifest.json의 theme_color·background_color도 #fcfcf9로 맞춘다. --on-primary는 그대로 둔다. 컴포넌트에서는 CSS 변수를 쓴다.\n[page.tsx] h1은 모빌 제목 하나로 두고 기존 Summary h1은 같은 모양의 h2로 바꾼다. 홈 본문 폭은 min(91%, 1360px). Summary·Recent Picks(최근 구입 도서·코믹스 2열)·Timeless·footer는 모양을 유지해 모빌 아래에 둔다. Recent Picks의 읽는 중 쿼리와 열, 스켈레톤 1열을 제거한다.\n과거 사례: Tailwind v4는 정의되지 않은 토큰 클래스를 tsc·build가 잡지 못하므로 새 클래스의 토큰이 @theme에 있는지 직접 확인한다(출처 [[Tailwind v4에서 정의되지 않은 토큰 클래스는 tsc와 build가 잡지 못한다]], 1회 사례). 레이어 밖 전역 규칙은 유틸리티를 덮는다(출처 [[전역 CSS는 레이어 안에 둔다 — 레이어 밖 규칙은 Tailwind v4 유틸리티를 모두 덮는다]], 1회 사례).",
   "scope": {
     "in": [
-      "src/app/layout.tsx",
+      "src/app/page.tsx",
+      "src/app/_components/의 모빌 신규 파일",
+      "src/app/_components/RecentPicks.tsx",
+      "src/app/_components/BookStats.tsx(완독 링크만)",
+      "src/app/_components/DashboardLayout.module.css(필요한 경우만)",
+      "src/lib/cover.ts 신규",
       "src/app/globals.css",
-      "font-title을 쓰던 파일",
-      "서체 문서"
+      "src/app/layout.tsx(themeColor만)",
+      "public/manifest.json(색 2개만)"
     ],
     "out": [
-      "글자 크기·굵기",
-      "레이아웃·색"
+      "Navigation·헤더 개편(다음 작업)",
+      "Summary·Recent Picks·Timeless의 새 디자인(다음 작업)",
+      "도서 목록·상세 모달",
+      "DB·SQL·RLS",
+      "새 패키지 설치",
+      "표지 색 분석",
+      "docs·feature_list·HANDOFF.md 수정"
     ]
   },
   "done": [
-    "Inter와 구글 폰트가 코드와 빌드 결과에 없다",
-    "모든 화면이 Pretendard를 쓴다",
-    "tsc·lint·build:check 통과"
+    "홈 첫 화면에 B 구도 모빌, 제목, 전시/목록 전환, 보유·완독 수, 캡션이 있다",
+    "740px 이하에서 M 구도로 바뀐다",
+    "읽는 중 0·1~3·4·5권 이상, 보유 0~3권, 표지 없음, 조회 오류가 context 규칙대로 처리된다",
+    "비로그인 응답에 모빌의 성인 도서 정보가 없다",
+    "정지 수단 4가지(hover·초점·버튼·동작 줄이기)가 있다",
+    "표지가 큰 이미지→원본→대체 표지 순으로 넘어간다",
+    "npx tsc --noEmit, npm run lint, npm run build:check 통과"
   ],
-  "status": "done",
-  "result": "변경 요약: next/font/google(Inter)과 ss03 설정 제거, --font-sans와 body를 Pretendard로 변경, 필요 없어진 font-title 토큰·클래스 20곳 제거, 문서 갱신.\n\n검증: tsc·lint·build:check 통과, 빌드 결과에 Inter·Noto 폰트 없음."
+  "status": "todo",
+  "result": ""
 }

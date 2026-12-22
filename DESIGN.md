@@ -670,3 +670,4 @@ Collage art sits in portrait tiles on the home (308px wide) and square tiles in 
 
 - 이 앱은 라이트 전용이다. 다크 모드와 테마 토글은 두지 않는다.
 - 서체는 제목·본문·UI 모두 Pretendard 하나만 쓴다. 세리프와 Inter는 쓰지 않는다(D-004). Anthropic Sans/Serif/Mono는 전용 서체라 사용하지 않는다.
+- 홈·도서 목록·도서 상세는 움직이는 서재 개편 기준(`docs/design/moving-library/`, `docs/prototype/mobile.html` B 구도)이 이 문서보다 우선한다. 그림자는 책 표지에만, 주황은 모빌 추·순번·진행선에만 쓴다(D-005~D-010).
