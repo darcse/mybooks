@@ -399,6 +399,11 @@
     position: static;
     padding-top: 26px;
   }
+
+  /* 제목이 무대 위로 올라온 높이만큼 무대를 더 줄인다 */
+  .stage {
+    width: min(100%, max(600px, calc((100svh - 346px) * var(--ratio))));
+  }
 }
 
 @media (max-width: 740px) {
