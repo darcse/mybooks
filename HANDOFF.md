@@ -1,13 +1,12 @@
 # HANDOFF — 세션 인계 스냅샷
 
-- 갱신: 2026-12-22 / 기기: 맥 / 에이전트: claude
+- 갱신: 2026-12-23 / 기기: 맥 / 에이전트: claude
 
 ## 현재 상태
 
 - '움직이는 서재' 디자인 개편 중. 순서: 메인 A(모빌) → 메인 B(헤더·통계·최근 구입·Timeless) → 도서 목록 → 상세 모달
 - 메인 A(T-022, UX-012)와 메인 B(T-023, UX-013)는 구현·검수·커밋·푸시 완료. 360px 가로 넘침은 T-024로 고쳤다
-- UX-013은 passes: false. 에고 라이트로 캡션 첫 화면(1440×900·1200×800), 가로 넘침·글자 눌림(360·768·1440), 통계 링크 5개의 권수, 햄버거 메뉴를 확인했다
-  - 남은 것: JW의 생김새·태블릿 두 줄 헤더 확인, 비로그인 상태(성인 '19' 칸, Timeless 숨김), 1024px 한 줄 헤더, 다른 화면에서의 헤더, 최근 구입·Timeless 눌러 상세 열기
+- UX-013은 passes: true(2026-12-23 JW 통과 처리)
 - UX-012는 passes: false. '읽는 중 5권 이상'과 '오늘의 소장전'(읽는 중 0권)은 현재 데이터(읽는 중 3권)로 나오지 않아 못 봤다
 - 이전 작업의 미확인 항목(passes: false):
   - BUG-009: 작성 중 상태 변경, 다른 도서를 열었을 때 / BUG-010: 성인 '도서'(만화는 확인), 대시보드에서 진입
@@ -40,6 +39,5 @@
 
 ## 다음 첫 액션
 
-1. JW에게 배포 화면 확인 결과를 묻고, 통과한 feature의 passes를 반영한다
-2. 도서 목록 작업 지시(T-025)를 쓴다. 기준은 `docs/design/moving-library/DESIGN-BRIEF.md` 4절, 대상은 `src/app/books/_components/{BooksLibraryContent,BookList}.tsx`. T-024의 TASK.json은 `docs/tasks/T-024.json`으로 보관한다
-3. 화면 확인 주소는 localhost:3002. 에고 라이트 확인은 건마다 JW 승인을 받는다
+1. 도서 목록 작업 지시(T-025)를 쓴다. 기준은 `docs/design/moving-library/DESIGN-BRIEF.md` 4절, 대상은 `src/app/books/_components/{BooksLibraryContent,BookList}.tsx`. T-024의 TASK.json은 `docs/tasks/T-024.json`으로 보관한다
+2. 화면 확인 주소는 localhost:3002. 에고 라이트 확인은 건마다 JW 승인을 받는다
