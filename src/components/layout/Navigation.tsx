@@ -6,6 +6,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Headphones, Home, LogIn, Menu, PenLine, TrendingUp, X } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 import { useAuthState } from '@/hooks/useAuthState';
+import styles from './Navigation.module.css';
 
 const navItems = [
   { name: 'Books', path: '/books' },
@@ -23,14 +24,6 @@ const externalAppLinks = [
 
 const externalLinkButtonClass =
   'inline-flex h-9 w-9 items-center justify-center rounded-md border border-hairline text-body transition-colors hover:bg-surface-elevated hover:text-ink';
-
-function navLinkClass(active: boolean, variant: 'desktop' | 'mobile') {
-  const base =
-    variant === 'desktop'
-      ? 'nav-menu-link rounded-sm px-3 py-1.5 text-sm font-medium'
-      : 'nav-menu-link rounded-sm px-3 py-3 text-[15px] font-medium';
-  return active ? `${base} nav-menu-link-selected` : base;
-}
 
 export function Navigation() {
   const pathname = usePathname();
@@ -68,17 +61,13 @@ export function Navigation() {
 
   const authAction = isAuthenticated !== null && (
     isAuthenticated ? (
-      <button
-        type="button"
-        onClick={handleSignOut}
-        className="text-sm font-medium text-body transition-colors hover:text-ink"
-      >
+      <button type="button" onClick={handleSignOut} className={styles.textAction}>
         로그아웃
       </button>
     ) : (
       <Link
         href="/login"
-        className="inline-flex h-9 w-9 items-center justify-center rounded-md text-body transition-colors hover:bg-surface-elevated hover:text-ink"
+        className={styles.symbol}
         aria-label="로그인"
         title="로그인"
       >
@@ -92,99 +81,74 @@ export function Navigation() {
   const isActive = (path: string) =>
     pathname === path || (path !== '/' && pathname?.startsWith(path));
 
-  const externalAppLinkIcons = (
-    <div className="flex items-center gap-1">
-      {externalAppLinks.map(({ label, href, Icon }) => (
-        <a
-          key={href}
-          href={href}
-          target="_self"
-          rel="noopener noreferrer"
-          className={externalLinkButtonClass}
-          aria-label={label}
-          title={label}
-        >
-          <Icon size={16} strokeWidth={2} />
-        </a>
-      ))}
-    </div>
-  );
-
   return (
-    <nav aria-label="주 메뉴" className="sticky top-0 z-50 border-b border-hairline bg-canvas">
-      <div className="relative mx-auto max-w-[1240px] px-4 sm:px-6">
-        <div className="flex h-14 items-center justify-between gap-3">
-          <Link
-            href="/"
-            className="shrink-0 text-xl font-medium tracking-tight text-ink transition-opacity hover:opacity-80"
-          >
-            mybooks
-          </Link>
+    <nav aria-label="주 메뉴" className={styles.nav}>
+      <div className={`${styles.inner} ${isLoginPage ? styles.bare : ''}`}>
+        <Link href="/" className={styles.logo}>
+          <span className={styles.logoMark} aria-hidden />
+          mybooks
+        </Link>
 
-          {!isLoginPage && (
-            <>
-              <div className="ml-10 hidden min-w-0 flex-1 items-center justify-between lg:flex">
-                <div className="flex flex-wrap items-center gap-1">
-                  {navItems.map((item) => (
-                    <Link
-                      key={item.name}
-                      href={item.path}
-                      className={`whitespace-nowrap ${navLinkClass(isActive(item.path), 'desktop')}`}
-                      aria-current={isActive(item.path) ? 'page' : undefined}
-                    >
-                      {item.name}
-                    </Link>
-                  ))}
-                </div>
-                <div className="flex shrink-0 items-center gap-2">
-                  {externalAppLinkIcons}
-                  {authAction}
-                </div>
-              </div>
+        {!isLoginPage && (
+          <>
+            <div className={styles.menu}>
+              {navItems.map((item) => (
+                <Link
+                  key={item.name}
+                  href={item.path}
+                  className={styles.menuLink}
+                  aria-current={isActive(item.path) ? 'page' : undefined}
+                >
+                  {item.name}
+                </Link>
+              ))}
+            </div>
 
-              <button
-                type="button"
-                className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-hairline text-body transition-colors hover:bg-surface-elevated hover:text-ink lg:hidden"
-                aria-expanded={mobileMenuOpen}
-                aria-controls="mobile-nav-menu"
-                aria-label={mobileMenuOpen ? '메뉴 닫기' : '메뉴 열기'}
-                onClick={() => setMobileMenuOpen((o) => !o)}
-              >
-                {mobileMenuOpen ? (
-                  <X className="size-5" strokeWidth={2} />
-                ) : (
-                  <Menu className="size-5" strokeWidth={2} />
-                )}
-              </button>
-            </>
-          )}
-        </div>
+            <div className={styles.tools}>
+              {externalAppLinks.map(({ label, href, Icon }) => (
+                <a
+                  key={href}
+                  href={href}
+                  target="_self"
+                  rel="noopener noreferrer"
+                  className={styles.symbol}
+                  aria-label={label}
+                  title={label}
+                >
+                  <Icon size={18} strokeWidth={1.8} />
+                </a>
+              ))}
+              {authAction}
+            </div>
+
+            <button
+              type="button"
+              className={styles.burger}
+              aria-expanded={mobileMenuOpen}
+              aria-controls="mobile-nav-menu"
+              aria-label={mobileMenuOpen ? '메뉴 닫기' : '메뉴 열기'}
+              onClick={() => setMobileMenuOpen((o) => !o)}
+            >
+              {mobileMenuOpen ? (
+                <X className="size-6" strokeWidth={1.8} />
+              ) : (
+                <Menu className="size-6" strokeWidth={1.8} />
+              )}
+            </button>
+          </>
+        )}
 
         {!isLoginPage && mobileMenuOpen && (
           <>
             <button
               type="button"
-              className="fixed inset-x-0 bottom-0 top-14 z-[45] bg-black/40 lg:hidden"
+              className={styles.backdrop}
               aria-label="메뉴 닫기"
               onClick={() => setMobileMenuOpen(false)}
             />
-            <div
-              id="mobile-nav-menu"
-              className="absolute left-0 right-0 top-full z-[55] max-h-[min(70vh,calc(100dvh-3.5rem))] overflow-y-auto border-b border-hairline bg-canvas lg:hidden"
-            >
-              <div className="flex flex-col gap-0.5 px-4 py-3">
-                {navItems.map((item) => (
-                  <Link
-                    key={item.name}
-                    href={item.path}
-                    className={navLinkClass(isActive(item.path), 'mobile')}
-                    aria-current={isActive(item.path) ? 'page' : undefined}
-                    onClick={() => setMobileMenuOpen(false)}
-                  >
-                    {item.name}
-                  </Link>
-                ))}
-                <div className="mt-2 border-t border-hairline pt-3">
+            <div id="mobile-nav-menu" className={styles.panel}>
+              <div className="flex flex-col gap-0.5 py-3">
+                <div>
                   <p className="mb-2 px-3 text-[11px] font-medium uppercase tracking-wide text-mute">
                     계정
                   </p>

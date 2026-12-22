@@ -1,19 +1,18 @@
-/* eslint-disable @next/next/no-img-element */
 'use client';
 
 import { useState, useEffect } from 'react';
-import { Infinity, User } from 'lucide-react';
-import Link from 'next/link';
 import { createClient } from '@/lib/supabase/client';
 import { useAuthState } from '@/hooks/useAuthState';
 import { formatAuthorName, toPlainText } from '@/lib/format';
 import type { Photobook } from '@/app/photobook/types';
-import styles from './DashboardTimelessSection.module.css';
+import { RACK_SIZE, RackGrid, RackLink, RackSection, RackSkeletonGrid } from './HomeRack';
+
+type TimelessItem = Pick<Photobook, 'id' | 'title' | 'author' | 'cover_image_url'>;
 
 export function DashboardTimelessSection() {
   const [loadingTimeless, setLoadingTimeless] = useState(true);
   const isAuthenticated = useAuthState();
-  const [timelessPhotobooks, setTimelessPhotobooks] = useState<Photobook[]>([]);
+  const [timelessPhotobooks, setTimelessPhotobooks] = useState<TimelessItem[]>([]);
 
   useEffect(() => {
     if (isAuthenticated === null) return;
@@ -30,14 +29,14 @@ export function DashboardTimelessSection() {
       const supabase = createClient();
       const { data } = await supabase
         .from('photobook')
-        .select('id,title,author,category,status,rank,cover_image_url,publish_date,created_at,is_adult')
+        .select('id,title,author,cover_image_url')
         .order('created_at', { ascending: false })
         .limit(30);
       if (cancelled) return;
-      const timelessList = (data ?? []) as Photobook[];
+      const timelessList = (data ?? []) as TimelessItem[];
       if (timelessList.length > 0) {
         const shuffled = [...timelessList].sort(() => Math.random() - 0.5);
-        setTimelessPhotobooks(shuffled.slice(0, 4));
+        setTimelessPhotobooks(shuffled.slice(0, RACK_SIZE));
       } else {
         setTimelessPhotobooks([]);
       }
@@ -53,67 +52,23 @@ export function DashboardTimelessSection() {
     return null;
   }
 
-  const overlayDefault =
-    'linear-gradient(to top, rgba(0,0,0,0.82) 0%, rgba(0,0,0,0.3) 50%, transparent 100%)';
-  const overlayHover =
-    'linear-gradient(to top, rgba(0,0,0,0.88) 0%, rgba(0,0,0,0.4) 55%, transparent 100%)';
-
   return (
-    <>
-      <div className="mb-4 flex items-center justify-between gap-4 border-b border-hairline pb-2">
-        <h2 className="flex items-center gap-2 text-xl font-medium text-ink">
-          <Infinity className="size-5 shrink-0 text-mute" strokeWidth={1.5} /> Timeless
-        </h2>
-        <Link href="/photobook" className="text-sm text-[var(--accent-blue)] transition-opacity hover:opacity-80">
-          더보기 &rarr;
-        </Link>
-      </div>
+    <RackSection title="Timeless" moreHref="/photobook">
       {loadingTimeless ? (
-        <div className={styles.grid}>
-          <div className={styles.skeleton} aria-hidden />
-          <div className={styles.skeleton} aria-hidden />
-          <div className={styles.skeleton} aria-hidden />
-          <div className={styles.skeleton} aria-hidden />
-        </div>
+        <RackSkeletonGrid />
       ) : (
-        <div className={styles.grid}>
-          {timelessPhotobooks.map((book) => {
-            const rank = typeof book.rank === 'number' ? book.rank : 0;
-            return (
-              <Link key={book.id} href={`/photobook?view=${book.id}`} className={styles.item}>
-                <div className={styles.coverWrap}>
-                  {book.cover_image_url ? (
-                    <img src={book.cover_image_url} alt="" className={styles.cover} />
-                  ) : (
-                    <div className={styles.coverFallback}>
-                      <User className="size-12 text-ash" strokeWidth={1.5} aria-hidden />
-                    </div>
-                  )}
-                </div>
-                <div
-                  className={`${styles.overlay} ${styles.overlayDefault}`}
-                  style={{ background: overlayDefault }}
-                />
-                <div
-                  className={`${styles.overlay} ${styles.overlayHover}`}
-                  style={{ background: overlayHover }}
-                />
-                {rank > 0 && (
-                  <div className={styles.rank}>★ {rank}</div>
-                )}
-                <div className={styles.meta}>
-                  <div className={styles.badgeRow}>
-                    {book.category ? <span className={styles.badge}>{book.category}</span> : null}
-                    {book.status ? <span className={styles.badge}>{book.status}</span> : null}
-                  </div>
-                  <h3 className={styles.title}>{toPlainText(book.title)}</h3>
-                  <p className={styles.author}>{formatAuthorName(book.author)}</p>
-                </div>
-              </Link>
-            );
-          })}
-        </div>
+        <RackGrid>
+          {timelessPhotobooks.map((book) => (
+            <RackLink
+              key={book.id}
+              href={`/photobook?view=${book.id}`}
+              coverUrl={book.cover_image_url}
+              title={toPlainText(book.title)}
+              author={formatAuthorName(book.author)}
+            />
+          ))}
+        </RackGrid>
       )}
-    </>
+    </RackSection>
   );
 }

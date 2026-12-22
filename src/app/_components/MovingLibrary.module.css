@@ -107,7 +107,7 @@
 .stage {
   position: relative;
   margin: auto;
-  width: min(100%, max(720px, calc((100svh - 196px) * var(--ratio))));
+  width: min(100%, max(720px, calc((100svh - 221px) * var(--ratio))));
   aspect-ratio: var(--ratio);
   container-type: inline-size;
 }
@@ -402,7 +402,14 @@
 
   /* 제목이 무대 위로 올라온 높이만큼 무대를 더 줄인다 */
   .stage {
-    width: min(100%, max(600px, calc((100svh - 346px) * var(--ratio))));
+    width: min(100%, max(600px, calc((100svh - 371px) * var(--ratio))));
+  }
+}
+
+/* 헤더가 두 줄이 되는 폭에서는 늘어난 헤더 높이만큼 더 줄인다 */
+@media (max-width: 1023.98px) {
+  .stage {
+    width: min(100%, max(600px, calc((100svh - 395px) * var(--ratio))));
   }
 }
 
