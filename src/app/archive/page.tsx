@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { Archive } from 'lucide-react';
+import { getKstYearMonth } from '@/lib/date';
 import { getCurrentUser } from '@/lib/supabase/server';
 import { ArchiveGrid } from '@/app/archive/_components/ArchiveGrid';
 import { ArchiveLoginPrompt } from '@/app/archive/_components/ArchiveLoginPrompt';
@@ -13,7 +14,7 @@ export default async function ArchivePage({ searchParams }: Props) {
   const user = await getCurrentUser();
   if (!user) return <ArchiveLoginPrompt />;
   const sp = await searchParams;
-  const maxY = new Date().getFullYear();
+  const maxY = getKstYearMonth().year;
   const raw = parseInt(sp.year ?? '', 10);
   const year = Number.isFinite(raw) ? Math.min(Math.max(raw, 2026), maxY) : maxY;
   const months = await loadArchiveYearStats(year);

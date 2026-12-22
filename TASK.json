@@ -1,34 +1,27 @@
 {
-  "id": "T-017",
-  "reason": "new",
-  "origin": "JW 결정 D-001 후속(2026-12-10): 라이트 전환 확인 후 세리프 적용, 범위는 A안(책 제목 + 모달 제목만)",
-  "review": "codex",
-  "feature_id": "UX-009",
-  "goal": "Noto Serif KR을 로드해 책 제목과 모달 제목에만 세리프를 적용한다. 나머지 UI(버튼·메타·본문·페이지 h1)는 산세리프(Inter)를 유지한다.",
-  "context": "현재 서체는 src/app/layout.tsx에서 next/font/google의 Inter 하나이고 --font-inter로 globals.css @theme inline의 --font-sans에 연결돼 있다. DESIGN.md '프로젝트 적용 메모'에 세리프는 Noto Serif KR, 책 제목·모달 제목 등 일부만이라고 적혀 있다.\n\n해야 할 일:\n1. layout.tsx에 next/font/google의 Noto_Serif_KR을 추가한다(weight는 400·500만, display 'swap', variable '--font-noto-serif-kr'). body className에 variable을 추가한다. 한글 서브셋 로딩이 빌드에서 문제되면 preload:false 등으로 조정하고 result에 적는다.\n2. globals.css @theme inline에 --font-serif: var(--font-noto-serif-kr), serif; 를 추가해 Tailwind font-serif 클래스를 쓸 수 있게 한다. body 기본 서체는 바꾸지 않는다.\n3. 모달 제목 h2에 font-serif 클래스를 추가한다(기존 text-xl font-medium text-ink 유지): src/app/comics/_components/ComicsForm.tsx:102, src/app/photobook/_components/PhotobookModelGroupsModal.tsx:35, src/app/photobook/_components/PhotobookForm.tsx:108, src/app/books/_components/BookRecommendModal.tsx:52, src/app/books/_components/BookForm.tsx:106, src/app/books/_components/ReadingStatsModal.tsx:78. BookDetailModal의 모달 상단 도서 제목(책 이름이 표시되는 제목 요소)도 찾아 font-serif를 붙인다. BookDetailModal.tsx:663 '하이라이트 기록' 소제목은 제외한다.\n4. 책 제목 표시에 font-serif를 추가한다(기존 클래스 유지, 굵기는 font-semibold가 세리프에서 로드하지 않은 굵기면 font-medium으로 낮춘다): src/app/books/_components/BookList.tsx:280, src/app/books/highlights/_components/HighlightBookCards.tsx:160, src/app/books/highlights/_components/BookHighlightsPageContent.tsx:671 및 822·946의 책 제목 span, src/app/books/_components/ReadingStatsOverview.tsx:179, src/app/books/_components/ReadingYearAnalysisChart.tsx:84, src/app/_components/RecentPicks.tsx:130·169, src/app/_components/RecentPicksAdultRow.tsx:20, src/app/archive/[year]/[month]/_components/MonthlyTimeline.tsx:280, src/app/_components/DashboardTimelessSection.tsx:109(h3.title은 DashboardTimelessSection.module.css의 .title이므로 CSS 모듈에서 font-family를 var(--font-noto-serif-kr), serif로 지정하거나 클래스를 추가한다). 책 제목이 맞는 곳만 적용하고, 포토북·만화 제목(PhotobookList.tsx:229, SameModelPhotobooks.tsx, 만화)은 이번 범위에서 제외한다. 위 목록에 없지만 책 제목을 표시하는 곳을 발견하면 바꾸지 말고 result에 파일:라인으로 보고한다.\n5. 페이지 h1, 버튼, 메타, 본문, 하이라이트 본문·책 소개 글에는 적용하지 않는다.\n최소 수정, 주석 추가 금지, 전체 재작성 금지.",
+  "id": "T-018",
+  "reason": "bug",
+  "origin": "JW 요청(2026-12-22): 접근성 포함 전반 코드 검수 후 직접 수정. 검수에서 나온 기능·보안 버그 묶음",
+  "review": "none",
+  "feature_id": "BUG-009, BUG-010, BUG-011, BUG-012, BUG-013, BUG-014",
+  "goal": "전체 코드 검수에서 확인한 기능 버그와 서버·출력 안전 문제를 최소 수정으로 고친다.",
+  "context": "JW가 검수와 수정을 한 번에 요청해 플래너가 직접 구현했다. Orca 워커를 쓰지 않아 review는 none이다. 접근성 수정은 T-019로 분리한다.",
   "scope": {
     "in": [
-      "src/app/layout.tsx",
-      "src/app/globals.css",
-      "context 3·4에 나열한 파일",
-      "src/app/_components/DashboardTimelessSection.module.css"
+      "src의 BUG-009~014 관련 파일",
+      "src/lib/date.ts, src/lib/keyboard.ts 신규"
     ],
     "out": [
-      "페이지 h1·버튼·본문·긴 글 세리프",
-      "포토북·만화 제목",
-      "컴포넌트 radius·레이아웃 변경",
-      "DB·SQL",
-      "git add/commit/push, dev 서버·build·브라우저"
+      "DB·SQL·RLS",
+      "패키지 버전 변경",
+      "접근성(T-019)",
+      "My Books 외 프로젝트"
     ]
   },
   "done": [
-    "Noto Serif KR이 layout.tsx에서 로드되고 font-serif 클래스가 globals.css에 연결돼 있다",
-    "context 3의 모달 제목 6곳과 BookDetailModal 도서 제목에 font-serif가 적용돼 있다",
-    "context 4의 책 제목 표시에 font-serif(또는 CSS 모듈 font-family)가 적용돼 있다",
-    "페이지 h1·버튼·본문·포토북·만화 제목은 바뀌지 않았다",
-    "누락 의심 책 제목 위치가 있으면 result에 파일:라인으로 보고했다",
-    "npx tsc --noEmit과 npm run lint 통과(에러 0), npm run build:check 통과(폰트 로딩 확인)"
+    "BUG-009~014의 원인 코드가 수정돼 있다",
+    "npx tsc --noEmit, npm run lint, npm run build:check 통과"
   ],
   "status": "done",
-  "result": "변경 요약: layout.tsx에 Noto_Serif_KR(weight 400·500, display swap, variable --font-noto-serif-kr)을 추가하고 body className에 variable을 넣었다. globals.css @theme inline에 --font-serif: var(--font-noto-serif-kr), serif; 를 추가했고 body 기본 서체는 그대로다. 모달 제목 h2 6곳(ComicsForm.tsx:102, PhotobookModelGroupsModal.tsx:35, PhotobookForm.tsx:108, BookRecommendModal.tsx:52, BookForm.tsx:106, ReadingStatsModal.tsx:78)과 BookDetailModal.tsx:394 도서 제목 h2에 font-serif를 추가했다. 책 제목에 font-serif를 추가했다: BookList.tsx:279, HighlightBookCards.tsx:159(font-semibold→font-medium), BookHighlightsPageContent.tsx:670 option·822 span·946 span, ReadingStatsOverview.tsx:178(font-semibold→font-medium), ReadingYearAnalysisChart.tsx:84(font-semibold→font-medium), RecentPicks.tsx:130·169(font-semibold→font-medium), RecentPicksAdultRow.tsx:20(font-semibold→font-medium), MonthlyTimeline.tsx:280. BookList와 MonthlyTimeline은 이미 font-medium이라 굵기는 유지했다. 페이지 h1·버튼·본문·하이라이트 본문, PhotobookList.tsx:229, SameModelPhotobooks, ComicsList, RecentPicks.tsx:211 만화 제목, BookDetailModal.tsx:663 '하이라이트 기록'은 바꾸지 않았다.\n\n건너뛴 항목: DashboardTimelessSection.tsx:109와 DashboardTimelessSection.module.css .title은 포토북 제목이라 수정하지 않았다. 코디네이터 확인(context 4 해당 항목은 착오, 포토북 제목은 범위 밖). 목록의 다른 항목 중 책이 아닌 제목은 없었다. 만화·포토북 폼의 h2는 모달 제목이라 적용했다.\n\n누락 의심 책 제목 위치(지시대로 수정하지 않음): src/app/books/highlights/_components/BookHighlightsPageContent.tsx:585 단일 도서 하이라이트 헤더 제목. src/app/books/_components/BookRecommendModal.tsx:82 보유 중 미독서 추천 제목, 같은 파일 :102 외부 추천 제목. src/components/ExternalBookSearchSection.tsx:114 YES24 검색 결과 제목(도서·만화·포토북 검색이 공유).\n\n폰트 로딩: 한글 서브셋 로딩이 빌드에서 문제되지 않아 preload:false 등 조정은 하지 않았다. build:check CSS에 Noto Serif KR @font-face가 weight 400·500, font-display swap으로 포함됐고, .font-serif는 font-family: var(--font-noto-serif-kr), serif 이다. body에 noto variable 클래스가 붙는다.\n\n검증: npx tsc --noEmit 통과(에러 없음). npm run lint 통과(에러 0, 기존 warning 18건: no-img-element 17, exhaustive-deps 1). npm run build:check 통과(컴파일 성공, 폰트 로딩 확인).\n\ngit diff --stat: 소스 17개 파일, layout.tsx +10/-1 수준. RecentPicks.tsx 4줄, BookHighlightsPageContent.tsx 6줄, 나머지 컴포넌트는 각 2줄, globals.css 1줄 추가. TASK.json status/result 갱신. feature_list/UX.json은 이번 작업에서 수정하지 않은 기존 변경이다. 커밋하지 않음.\n\n플래너 보완: 워커 보고의 누락 의심 3곳 중 책 제목인 BookHighlightsPageContent.tsx:585, BookRecommendModal.tsx:81·100에 font-serif 직접 추가. ExternalBookSearchSection은 만화·포토북 공유라 제외.\n\n검수: 지적 2 / 반영 1 / 반박 1 (codex)\n- BookHighlightsPageContent.tsx:670 option의 font-serif 제거(네이티브 select는 option 서체가 보장되지 않음, 해당 목록은 산세리프 유지)\n- 반박: layout.tsx Noto_Serif_KR subsets 지정 제안. 플래너가 npm run build:check를 직접 실행해 컴파일 성공·preload 오류 없음을 확인함(docs/decisions.tsv D-002)\n- 재검증: tsc 통과, lint 에러 0, build:check 통과"
+  "result": "변경 요약: BookDetailModal의 초기화 effect를 도서 id 기준과 페이지·상태 동기화로 분리하고 하이라이트 조회에 취소 처리. ?view= 파라미터는 id당 1회만 처리하고 도서·만화에 비로그인 성인 검사 적용. 완독일·아카이브 집계·현재 연월을 KST로 통일(lib/date.ts). 하이라이트 화면 모달의 동작 없는 삭제 버튼 제거. 한글 조합 Enter 무시(lib/keyboard.ts). 제목 17곳을 dangerouslySetInnerHTML 대신 toPlainText로 출력. 검색·ISBN 상세 server action 3쌍에 로그인 검사. 그 밖에 목록 조회 실패 토스트, 늦게 온 ISBN 상세·위키 응답 무시, 리다이렉트 시 갱신된 세션 쿠키 유지, 하이라이트 날짜 시간대 고정, 금지된 shadow-sm 1곳 제거.\n\n검증: tsc 통과, lint 에러 0(기존 no-img-element 경고 17, exhaustive-deps 경고 1건은 해소), build:check 통과. 날짜·텍스트 헬퍼는 경계값으로 실행 확인. 브라우저 확인은 하지 않음.\n\n보고: next 15.5.19에 npm audit critical 취약점이 있다(15.5.31에서 해결). 실행 중인 개발 서버의 node_modules가 바뀌므로 이번에 올리지 않았다. books·comics는 select('*')로 비로그인에도 성인 도서 데이터가 내려가므로 완전 차단은 RLS 변경이 필요하다."
 }

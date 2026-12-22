@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { Camera } from 'lucide-react';
+import { toPlainText } from '@/lib/format';
 import type { SameModelPhotobookItem } from '../types';
 
 interface SameModelPhotobooksProps {
@@ -49,11 +50,9 @@ export function SameModelPhotobooks({ modelName, items, open, onToggle }: SameMo
                     </div>
                   )}
                   <div className="min-w-0 flex-1 overflow-hidden">
-                    <p
-                      className="truncate text-sm font-medium text-ink"
-                      title={b.title}
-                      dangerouslySetInnerHTML={{ __html: b.title || '-' }}
-                    />
+                    <p className="truncate text-sm font-medium text-ink" title={b.title}>
+                      {toPlainText(b.title || '-')}
+                    </p>
                     <p className="truncate text-xs text-mute" title={b.author || ''}>
                       {b.author || '-'}
                     </p>

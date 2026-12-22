@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { ChevronLeft } from 'lucide-react';
 import { notFound } from 'next/navigation';
+import { getKstYearMonth } from '@/lib/date';
 import { getCurrentUser } from '@/lib/supabase/server';
 import { ArchiveLoginPrompt } from '@/app/archive/_components/ArchiveLoginPrompt';
 import { MonthlyTimeline } from '@/app/archive/[year]/[month]/_components/MonthlyTimeline';
@@ -15,8 +16,7 @@ export default async function ArchiveMonthPage({ params }: Props) {
   const { year: ys, month: ms } = await params;
   const y = parseInt(ys, 10);
   const m = parseInt(ms, 10);
-  const maxY = new Date().getFullYear();
-  const maxM = new Date().getMonth() + 1;
+  const { year: maxY, month: maxM } = getKstYearMonth();
   if (!Number.isInteger(y) || !Number.isInteger(m) || y < 2026 || y > maxY || m < 1 || m > 12) {
     notFound();
   }

@@ -3,7 +3,7 @@
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { ArrowLeft, X } from 'lucide-react';
-import { formatAuthorName } from '@/lib/format';
+import { formatAuthorName, toPlainText } from '@/lib/format';
 import { categoryOptions } from '../../constants';
 
 export type HighlightBookSummary = {
@@ -155,10 +155,9 @@ export function HighlightBookCards({ books }: HighlightBookCardsProps) {
               </div>
               <div className="min-w-0 flex-1">
                 <div className="mb-2 flex items-start justify-between gap-2">
-                  <p
-                    className="line-clamp-2 font-serif text-sm font-medium text-ink"
-                    dangerouslySetInnerHTML={{ __html: book.title }}
-                  />
+                  <p className="line-clamp-2 font-serif text-sm font-medium text-ink">
+                    {toPlainText(book.title)}
+                  </p>
                   <span className="shrink-0 rounded-full border border-hairline bg-surface-elevated px-2 py-0.5 text-xs font-medium text-body tabular-nums">
                     {book.highlightCount}
                   </span>

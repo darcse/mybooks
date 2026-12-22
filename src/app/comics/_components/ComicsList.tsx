@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { List, X } from 'lucide-react';
-import { formatComicAuthorName } from '@/lib/format';
+import { formatComicAuthorName, toPlainText } from '@/lib/format';
 import { categoryOptions } from '../constants';
 import type { Comic } from '../types';
 
@@ -201,10 +201,9 @@ export function ComicsList({
                     </div>
                   )}
                   <div className="min-w-0 flex-1 overflow-hidden pt-1">
-                    <h3
-                      className="truncate text-sm font-medium text-ink"
-                      dangerouslySetInnerHTML={{ __html: comic.title }}
-                    />
+                    <h3 className="truncate text-sm font-medium text-ink">
+                      {toPlainText(comic.title)}
+                    </h3>
                     {authorLabel ? (
                       <button
                         type="button"

@@ -3,7 +3,7 @@ import type { CSSProperties } from 'react';
 import Link from 'next/link';
 import { Sparkles } from 'lucide-react';
 import { createClient, getCurrentUser } from '@/lib/supabase/server';
-import { formatAuthorName, formatComicAuthorName } from '@/lib/format';
+import { formatAuthorName, formatComicAuthorName, toPlainText } from '@/lib/format';
 import type { Book } from '@/app/books/types';
 import type { Comic } from '@/app/comics/types';
 import { RecentPicksAdultRow } from './RecentPicksAdultRow';
@@ -127,7 +127,7 @@ export async function RecentPicks() {
                       <div className="flex h-14 w-10 shrink-0 items-center justify-center rounded-sm bg-surface-elevated text-[10px] text-mute" />
                     )}
                     <div className="min-w-0 flex-1 overflow-hidden">
-                      <p className="truncate font-serif text-sm font-medium text-ink" dangerouslySetInnerHTML={{ __html: book.title }} />
+                      <p className="truncate font-serif text-sm font-medium text-ink">{toPlainText(book.title)}</p>
                       <p className="truncate text-xs text-mute">{formatAuthorName(book.author)}</p>
                     </div>
                   </Link>
@@ -166,7 +166,7 @@ export async function RecentPicks() {
                       <div className="flex h-14 w-10 shrink-0 items-center justify-center rounded-sm bg-surface-elevated text-[10px] text-mute" />
                     )}
                     <div className="min-w-0 flex-1 overflow-hidden">
-                      <p className="truncate font-serif text-sm font-medium text-ink" dangerouslySetInnerHTML={{ __html: book.title }} />
+                      <p className="truncate font-serif text-sm font-medium text-ink">{toPlainText(book.title)}</p>
                       <p className="truncate text-xs text-mute">{formatAuthorName(book.author)}</p>
                     </div>
                   </Link>
@@ -208,7 +208,7 @@ export async function RecentPicks() {
                       <div className="flex h-14 w-10 shrink-0 items-center justify-center rounded-sm bg-surface-elevated text-[10px] text-mute" />
                     )}
                     <div className="min-w-0 flex-1 overflow-hidden">
-                      <p className="truncate text-sm font-semibold text-ink" dangerouslySetInnerHTML={{ __html: comic.title }} />
+                      <p className="truncate text-sm font-semibold text-ink">{toPlainText(comic.title)}</p>
                       <p className="truncate text-xs text-mute">{formatComicAuthorName(comic.author)}</p>
                     </div>
                   </Link>

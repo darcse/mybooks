@@ -6,7 +6,9 @@ import { BookMarked, BookOpen, Bookmark, Check, FileText, Pencil, X } from 'luci
 import { toast } from 'sonner';
 import { SavingLabel } from '@/components/AsyncMutationUi';
 import { InlineDeleteConfirm } from '@/components/InlineDeleteConfirm';
-import { formatAuthorName } from '@/lib/format';
+import { formatAuthorName, toPlainText } from '@/lib/format';
+import { toKstDate } from '@/lib/date';
+import { isImeEnter } from '@/lib/keyboard';
 import {
   createBookHighlight,
   deleteBookHighlight,
@@ -22,7 +24,7 @@ interface BookDetailModalProps {
   viewingBook: Book;
   onClose: () => void;
   onEdit: () => void;
-  onDelete: () => void;
+  onDelete?: () => void;
   isAuthenticated: boolean | null;
   isDeleting?: boolean;
   onHighlightChange?: (bookId: number) => void | Promise<void>;
@@ -117,22 +119,6 @@ export function BookDetailModal({
     setIsSavingInlineEdit(false);
   };
 
-  const fetchHighlights = async () => {
-    if (!isAuthenticated || !viewingBook?.id) {
-      setHighlights([]);
-      return;
-    }
-    setIsHighlightsLoading(true);
-    try {
-      const data = await getBookHighlights(viewingBook.id);
-      setHighlights(data);
-    } catch {
-      toast.error('하이라이트 목록을 불러오지 못했습니다.');
-    } finally {
-      setIsHighlightsLoading(false);
-    }
-  };
-
   const commitPendingTags = () => {
     const pendingTags = parseTagsFromInput(highlightTagInput);
     if (pendingTags.length === 0) return;
@@ -141,7 +127,7 @@ export function BookDetailModal({
   };
 
   const handleTagKeyDown = (event: React.KeyboardEvent<HTMLInputElement>) => {
-    if (event.key !== 'Enter' && event.key !== ' ') return;
+    if ((event.key !== 'Enter' && event.key !== ' ') || isImeEnter(event)) return;
     event.preventDefault();
     commitPendingTags();
   };
@@ -165,7 +151,7 @@ export function BookDetailModal({
   };
 
   const handleInlineTagKeyDown = (event: React.KeyboardEvent<HTMLInputElement>) => {
-    if (event.key !== 'Enter' && event.key !== ' ') return;
+    if ((event.key !== 'Enter' && event.key !== ' ') || isImeEnter(event)) return;
     event.preventDefault();
     commitInlinePendingTags();
   };
@@ -310,7 +296,7 @@ export function BookDetailModal({
       if (currentPageSaveRef.current) {
         await currentPageSaveRef.current;
       }
-      const finishedAt = new Date().toISOString().split('T')[0];
+      const finishedAt = toKstDate();
       const totalPages = viewingBook.total_pages || 0;
       const updated = await updateBookStatus(viewingBook.id, '완독', {
         finishedAt,
@@ -369,15 +355,36 @@ export function BookDetailModal({
     setActiveTab('info');
     resetHighlightForm();
     resetInlineEdit();
-    setHighlights([]);
-    setCurrentPageInput(String(viewingBook.current_page ?? 0));
-    setStatusChoice(viewingBook.status);
-    setConfirmingFinish(false);
-  }, [viewingBook]);
+  }, [viewingBook.id]);
 
   useEffect(() => {
-    fetchHighlights();
-  }, [viewingBook?.id, isAuthenticated]);
+    setCurrentPageInput(String(viewingBook.current_page ?? 0));
+  }, [viewingBook.id, viewingBook.current_page]);
+
+  useEffect(() => {
+    setStatusChoice(viewingBook.status);
+    setConfirmingFinish(false);
+  }, [viewingBook.id, viewingBook.status]);
+
+  useEffect(() => {
+    setHighlights([]);
+    if (!isAuthenticated) return;
+    let cancelled = false;
+    setIsHighlightsLoading(true);
+    getBookHighlights(viewingBook.id)
+      .then((data) => {
+        if (!cancelled) setHighlights(data);
+      })
+      .catch(() => {
+        if (!cancelled) toast.error('하이라이트 목록을 불러오지 못했습니다.');
+      })
+      .finally(() => {
+        if (!cancelled) setIsHighlightsLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [viewingBook.id, isAuthenticated]);
 
   const hasHighlights = highlights.length > 0;
   return (
@@ -390,10 +397,9 @@ export function BookDetailModal({
         >
           &times;
         </button>
-        <h2
-          className="mb-4 pr-8 font-serif text-xl font-medium text-ink"
-          dangerouslySetInnerHTML={{ __html: viewingBook.title }}
-        />
+        <h2 className="mb-4 pr-8 font-serif text-xl font-medium text-ink">
+          {toPlainText(viewingBook.title)}
+        </h2>
         <div className="mb-6 flex flex-col gap-6 border-b border-hairline pb-6 sm:flex-row">
           {viewingBook.cover_image_url && (
             <img
@@ -644,13 +650,15 @@ export function BookDetailModal({
                 >
                   <Pencil className="size-4" strokeWidth={1.8} />
                 </button>
-                <InlineDeleteConfirm
-                  key={`book-delete-${viewingBook.id}`}
-                  message={'정말 이 도서를 라이브러리에서 삭제하시겠습니까?\n삭제 후에는 복구할 수 없습니다.'}
-                  onConfirm={onDelete}
-                  isBusy={isDeleting}
-                  ariaLabel="삭제"
-                />
+                {onDelete && (
+                  <InlineDeleteConfirm
+                    key={`book-delete-${viewingBook.id}`}
+                    message={'정말 이 도서를 라이브러리에서 삭제하시겠습니까?\n삭제 후에는 복구할 수 없습니다.'}
+                    onConfirm={onDelete}
+                    isBusy={isDeleting}
+                    ariaLabel="삭제"
+                  />
+                )}
               </div>
             )}
           </>

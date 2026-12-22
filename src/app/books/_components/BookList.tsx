@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { Book as BookClosedIcon, BookCheck, BookOpen, Highlighter, List, X } from 'lucide-react';
-import { formatAuthorName } from '@/lib/format';
+import { formatAuthorName, toPlainText } from '@/lib/format';
 import { categoryOptions } from '../constants';
 import type { Book } from '../types';
 import { getOwnershipStatus } from '../utils';
@@ -275,10 +275,9 @@ export function BookList({
                     )}
                   </div>
                   <div className="min-w-0 flex-1 overflow-hidden pt-1">
-                    <h3
-                      className="truncate font-serif text-sm font-medium text-ink"
-                      dangerouslySetInnerHTML={{ __html: book.title }}
-                    />
+                    <h3 className="truncate font-serif text-sm font-medium text-ink">
+                      {toPlainText(book.title)}
+                    </h3>
                     {authorLabel ? (
                       <button
                         type="button"

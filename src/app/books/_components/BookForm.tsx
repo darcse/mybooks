@@ -3,6 +3,7 @@
 import { useEffect, useRef } from 'react';
 import { SavingLabel } from '@/components/AsyncMutationUi';
 import { InlineDeleteConfirm } from '@/components/InlineDeleteConfirm';
+import { toKstDate } from '@/lib/date';
 import { categoryOptions } from '../constants';
 import type { SelectedBook } from '../types';
 
@@ -221,7 +222,7 @@ export function BookForm({
                   status: newStatus,
                   finished_at:
                     newStatus === '완독' && !prev.finished_at
-                      ? new Date().toISOString().split('T')[0]
+                      ? toKstDate()
                       : prev.finished_at,
                 }));
               }}

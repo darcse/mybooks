@@ -6,7 +6,8 @@ import { ArrowLeft, Check, ChevronUp, Pencil, Plus, RefreshCw, Sparkles, X } fro
 import { toast } from 'sonner';
 import { InlineDeleteConfirm } from '@/components/InlineDeleteConfirm';
 import { createClient } from '@/lib/supabase/client';
-import { formatAuthorName } from '@/lib/format';
+import { formatAuthorName, toPlainText } from '@/lib/format';
+import { isImeEnter } from '@/lib/keyboard';
 import { BookDetailModal } from '../../_components/BookDetailModal';
 import { BookForm } from '../../_components/BookForm';
 import {
@@ -42,14 +43,16 @@ function formatDate(value: string) {
     year: 'numeric',
     month: '2-digit',
     day: '2-digit',
+    timeZone: 'Asia/Seoul',
   }).format(new Date(value));
 }
 
 function formatTime(value: string) {
-  const date = new Date(value);
-  const hours = String(date.getHours()).padStart(2, '0');
-  const minutes = String(date.getMinutes()).padStart(2, '0');
-  return `${hours}:${minutes}`;
+  return new Intl.DateTimeFormat('en-GB', {
+    hour: '2-digit',
+    minute: '2-digit',
+    timeZone: 'Asia/Seoul',
+  }).format(new Date(value));
 }
 
 function normalizeTag(raw: string) {
@@ -66,7 +69,7 @@ function parseTagsFromInput(raw: string) {
 
 function filterTagClass(active: boolean) {
   return active
-    ? 'border border-primary bg-primary text-on-primary font-semibold shadow-sm'
+    ? 'border border-primary bg-primary text-on-primary font-semibold'
     : 'border border-ash bg-surface text-body hover:border-ink/50 hover:text-ink';
 }
 
@@ -309,7 +312,7 @@ export function BookHighlightsPageContent({
   };
 
   const handleCreateTagKeyDown = (event: React.KeyboardEvent<HTMLInputElement>) => {
-    if (event.key !== 'Enter' && event.key !== ' ') return;
+    if ((event.key !== 'Enter' && event.key !== ' ') || isImeEnter(event)) return;
     event.preventDefault();
     commitCreatePendingTags();
   };
@@ -433,7 +436,7 @@ export function BookHighlightsPageContent({
   };
 
   const handleTagKeyDown = (event: React.KeyboardEvent<HTMLInputElement>) => {
-    if (event.key !== 'Enter' && event.key !== ' ') return;
+    if ((event.key !== 'Enter' && event.key !== ' ') || isImeEnter(event)) return;
     event.preventDefault();
     commitPendingTags();
   };
@@ -582,7 +585,7 @@ export function BookHighlightsPageContent({
               onClick={() => setSelectedViewingBookId(headerBook.id)}
               className="text-left text-lg font-medium text-ink hover:text-body"
             >
-              <span className="font-serif" dangerouslySetInnerHTML={{ __html: headerBook.title }} />
+              <span className="font-serif">{toPlainText(headerBook.title)}</span>
             </button>
             {headerBook.author ? (
               <p className="mt-2 text-sm text-body">
@@ -668,7 +671,7 @@ export function BookHighlightsPageContent({
               <option value="all">전체 도서</option>
               {bookOptions.map((book) => (
                 <option key={book.id} value={String(book.id)}>
-                  {book.title}
+                  {toPlainText(book.title)}
                 </option>
               ))}
             </select>
@@ -819,7 +822,7 @@ export function BookHighlightsPageContent({
                         onClick={() => setSelectedViewingBookId(item.book.id)}
                         className="text-left text-base font-medium text-ink hover:text-body"
                       >
-                        <span className="font-serif" dangerouslySetInnerHTML={{ __html: item.book.title }} />
+                        <span className="font-serif">{toPlainText(item.book.title)}</span>
                       </button>
                       {item.book.author ? (
                         <p className="mt-1 text-sm text-body">{formatAuthorName(item.book.author)}</p>
@@ -943,7 +946,7 @@ export function BookHighlightsPageContent({
             </button>
             <h3 className="mb-1 pr-8 text-lg font-medium text-ink">하이라이트 등록</h3>
             <p className="mb-5 truncate text-sm text-body">
-              <span className="font-serif" dangerouslySetInnerHTML={{ __html: selectedFilterBook.title }} />
+              <span className="font-serif">{toPlainText(selectedFilterBook.title)}</span>
             </p>
             <div className="space-y-4">
               <textarea
@@ -1014,7 +1017,6 @@ export function BookHighlightsPageContent({
           viewingBook={selectedViewingBook}
           onClose={() => setSelectedViewingBookId(null)}
           onEdit={handleEditFromModal}
-          onDelete={() => {}}
           isAuthenticated
           isDeleting={false}
           onHighlightChange={handleHighlightChange}

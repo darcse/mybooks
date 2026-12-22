@@ -14,12 +14,17 @@ export async function searchBooks(
   display: number = 15,
   options?: BookSearchOptions,
 ) {
+  const user = await getCurrentUser();
+  if (!user) throw new Error('Unauthorized');
   return searchBooksLib(query, page, display, options);
 }
 
 export async function getBookDetailByIsbn(isbn: string) {
+  const user = await getCurrentUser();
+  if (!user) throw new Error('Unauthorized');
   return getBookDetailByIsbnLib(isbn);
 }
+
 interface PhotobookFormPayload {
   title: string;
   author: string;

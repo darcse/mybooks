@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { BarChart2, BookOpen, Sparkles } from 'lucide-react';
 import { toast } from 'sonner';
@@ -120,11 +120,17 @@ export function BooksLibraryContent() {
   const [itemsPerPage] = useState(30);
   const [listCurrentPage, setListCurrentPage] = useState(1);
 
+  const consumedViewIdRef = useRef<string | null>(null);
+
   const fetchLibrary = useCallback(async () => {
     setIsLoading(true);
     try {
       const client = createClient();
-      const { data } = await client.from('books').select('*').order('created_at', { ascending: false });
+      const { data, error } = await client.from('books').select('*').order('created_at', { ascending: false });
+      if (error) {
+        toast.error('목록을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.');
+        return;
+      }
       setLibrary((data as Book[]) || []);
     } finally {
       setIsLoading(false);
@@ -145,10 +151,21 @@ export function BooksLibraryContent() {
 
   useEffect(() => {
     const viewId = searchParams.get('view');
-    if (!viewId || library.length === 0) return;
-    const book = library.find((b) => String(b.id) === String(viewId));
-    if (book) setViewingBook(book);
-  }, [library, searchParams]);
+    if (!viewId) {
+      consumedViewIdRef.current = null;
+      return;
+    }
+    if (library.length === 0 || consumedViewIdRef.current === viewId) return;
+    const book = library.find((b) => String(b.id) === viewId);
+    if (!book) return;
+    if (book.is_adult && isAuthenticated === null) return;
+    consumedViewIdRef.current = viewId;
+    if (book.is_adult && !isAuthenticated) {
+      toast.error('로그인 후 열람 가능한 도서입니다.');
+      return;
+    }
+    setViewingBook(book);
+  }, [library, searchParams, isAuthenticated]);
 
   useEffect(() => {
     const editId = searchParams.get('edit');
@@ -273,7 +290,7 @@ export function BooksLibraryContent() {
       getBookDetailByIsbn(isbn)
         .then((r) => {
           if (r && (r.total_pages != null || r.description != null)) {
-            setFormData((prev) => ({
+            setFormData((prev) => (prev.isbn !== isbn ? prev : {
               ...prev,
               ...(r.total_pages != null && { total_pages: r.total_pages }),
               ...(r.description != null && {

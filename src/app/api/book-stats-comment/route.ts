@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient, getCurrentUser } from '@/lib/supabase/server';
+import { getKstYearMonth } from '@/lib/date';
 import { generateBookStatsYearComment } from '@/lib/gemini';
 
 function yearInRange(year: number, maxYear: number) {
@@ -14,7 +15,7 @@ export async function GET(req: NextRequest) {
     }
     const raw = req.nextUrl.searchParams.get('year');
     const year = parseInt(String(raw ?? ''), 10);
-    const maxY = new Date().getFullYear();
+    const maxY = getKstYearMonth().year;
     if (!yearInRange(year, maxY)) {
       return NextResponse.json({ error: 'year invalid' }, { status: 400 });
     }
@@ -46,7 +47,7 @@ export async function POST(req: NextRequest) {
     const body = (await req.json()) as { year?: unknown; force?: unknown };
     const year = typeof body.year === 'number' ? body.year : parseInt(String(body.year ?? ''), 10);
     const force = body.force === true;
-    const maxY = new Date().getFullYear();
+    const maxY = getKstYearMonth().year;
     if (!yearInRange(year, maxY)) {
       return NextResponse.json({ error: 'year invalid' }, { status: 400 });
     }

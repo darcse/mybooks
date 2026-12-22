@@ -1,7 +1,7 @@
 'use client';
 
 import { toast } from 'sonner';
-import { formatAuthorName } from '@/lib/format';
+import { formatAuthorName, toPlainText } from '@/lib/format';
 import type { Book } from '@/app/books/types';
 
 type RowBook = Pick<Book, 'id' | 'title' | 'author'>;
@@ -17,7 +17,7 @@ export function RecentPicksAdultRow({ book }: { book: RowBook }) {
         19
       </div>
       <div className="min-w-0 flex-1 overflow-hidden">
-        <p className="truncate font-serif text-sm font-medium text-ink" dangerouslySetInnerHTML={{ __html: book.title }} />
+        <p className="truncate font-serif text-sm font-medium text-ink">{toPlainText(book.title)}</p>
         <p className="truncate text-xs text-mute">{formatAuthorName(book.author)}</p>
       </div>
     </button>

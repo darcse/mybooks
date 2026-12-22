@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { BookOpen } from 'lucide-react';
 import { toast } from 'sonner';
@@ -101,11 +101,17 @@ export function ComicsLibraryContent() {
   const [listCurrentPage, setListCurrentPage] = useState(1);
   const [registerPanelOpen, setRegisterPanelOpen] = useState(false);
 
+  const consumedViewIdRef = useRef<string | null>(null);
+
   const fetchLibrary = useCallback(async () => {
     setIsLoading(true);
     try {
       const client = createClient();
-      const { data } = await client.from('comics').select('*').order('created_at', { ascending: false });
+      const { data, error } = await client.from('comics').select('*').order('created_at', { ascending: false });
+      if (error) {
+        toast.error('목록을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.');
+        return;
+      }
       setLibrary((data as Comic[]) || []);
     } finally {
       setIsLoading(false);
@@ -118,10 +124,21 @@ export function ComicsLibraryContent() {
 
   useEffect(() => {
     const viewId = searchParams.get('view');
-    if (!viewId || library.length === 0) return;
-    const comic = library.find((c) => String(c.id) === String(viewId));
-    if (comic) setViewingComic(comic);
-  }, [library, searchParams]);
+    if (!viewId) {
+      consumedViewIdRef.current = null;
+      return;
+    }
+    if (library.length === 0 || consumedViewIdRef.current === viewId) return;
+    const comic = library.find((c) => String(c.id) === viewId);
+    if (!comic) return;
+    if (comic.is_adult && isAuthenticated === null) return;
+    consumedViewIdRef.current = viewId;
+    if (comic.is_adult && !isAuthenticated) {
+      toast.error('로그인 후 열람 가능한 만화책입니다.');
+      return;
+    }
+    setViewingComic(comic);
+  }, [library, searchParams, isAuthenticated]);
 
   useEffect(() => {
     const category = searchParams.get('category');
@@ -207,7 +224,7 @@ export function ComicsLibraryContent() {
       getBookDetailByIsbn(isbn)
         .then((r) => {
           if (r && (r.total_pages != null || r.description != null)) {
-            setFormData((prev) => ({
+            setFormData((prev) => (prev.isbn !== isbn ? prev : {
               ...prev,
               ...(r.total_pages != null && { total_pages: r.total_pages }),
               ...(r.description != null && {

@@ -23,3 +23,22 @@ export function formatPubDate(dateStr: string): string | null {
   }
   return dateStr || null;
 }
+
+const HTML_ENTITIES: Record<string, string> = {
+  amp: '&',
+  lt: '<',
+  gt: '>',
+  quot: '"',
+  apos: "'",
+  nbsp: ' ',
+};
+
+export function toPlainText(raw: string | null | undefined): string {
+  return (raw ?? '')
+    .replace(/<\/?[a-z][^>]*>/gi, '')
+    .replace(/&(#\d{1,6}|#x[\da-f]{1,5}|[a-z]+);/gi, (match, entity: string) => {
+      if (entity[0] !== '#') return HTML_ENTITIES[entity.toLowerCase()] ?? match;
+      const isHex = entity[1].toLowerCase() === 'x';
+      return String.fromCodePoint(parseInt(entity.slice(isHex ? 2 : 1), isHex ? 16 : 10));
+    });
+}

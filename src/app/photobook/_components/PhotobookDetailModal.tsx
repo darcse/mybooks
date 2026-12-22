@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { BookOpen, FileText, Pencil } from 'lucide-react';
 import { InlineDeleteConfirm } from '@/components/InlineDeleteConfirm';
+import { toPlainText } from '@/lib/format';
 import type { Photobook, SameModelPhotobookItem } from '../types';
 import { displayPhotobookCategory, displayPhotobookStatus } from '../utils';
 import { SameModelPhotobooks } from './SameModelPhotobooks';
@@ -59,16 +60,22 @@ export function PhotobookDetailModal({
     }
     setWikiData(null);
     setWikiLoading(true);
+    const controller = new AbortController();
     const encoded = encodeURIComponent(viewingPhotobook.author.trim());
-    fetch(`https://ja.wikipedia.org/api/rest_v1/page/summary/${encoded}`)
+    fetch(`https://ja.wikipedia.org/api/rest_v1/page/summary/${encoded}`, {
+      signal: controller.signal,
+    })
       .then((res) => (res.ok ? res.json() : null))
       .then((data: WikiSummary | null) => {
-        if (data?.extract && data.type !== 'disambiguation') {
+        if (!controller.signal.aborted && data?.extract && data.type !== 'disambiguation') {
           setWikiData(data);
         }
       })
       .catch(() => null)
-      .finally(() => setWikiLoading(false));
+      .finally(() => {
+        if (!controller.signal.aborted) setWikiLoading(false);
+      });
+    return () => controller.abort();
   }, [viewingPhotobook.author]);
 
   return (
@@ -81,10 +88,9 @@ export function PhotobookDetailModal({
         >
           &times;
         </button>
-        <h2
-          className="mb-4 pr-8 text-xl font-medium text-ink"
-          dangerouslySetInnerHTML={{ __html: viewingPhotobook.title }}
-        />
+        <h2 className="mb-4 pr-8 text-xl font-medium text-ink">
+          {toPlainText(viewingPhotobook.title)}
+        </h2>
         <div className="mb-6 flex flex-col gap-6 border-b border-hairline pb-6 sm:flex-row">
           {viewingPhotobook.cover_image_url ? (
             <img

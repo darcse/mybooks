@@ -1,6 +1,8 @@
 'use client';
 
 import { Building2, Calendar, Search, User, X } from 'lucide-react';
+import { toPlainText } from '@/lib/format';
+import { isImeEnter } from '@/lib/keyboard';
 
 const iconClass = 'size-4 shrink-0 text-mute';
 
@@ -45,7 +47,7 @@ export function ExternalBookSearchSection({
             className={`${inputBaseClass} w-full pr-10`}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            onKeyDown={(e) => e.key === 'Enter' && onSearch()}
+            onKeyDown={(e) => e.key === 'Enter' && !isImeEnter(e) && onSearch()}
             placeholder={placeholder}
             autoFocus
           />
@@ -109,10 +111,9 @@ export function ExternalBookSearchSection({
                 className="flex items-center justify-between rounded-sm border border-hairline bg-surface-elevated p-4"
               >
                 <div className="min-w-0 flex-1 pr-4">
-                  <h3
-                    className="text-lg font-medium text-ink"
-                    dangerouslySetInnerHTML={{ __html: String(item.title ?? '') }}
-                  />
+                  <h3 className="text-lg font-medium text-ink">
+                    {toPlainText(String(item.title ?? ''))}
+                  </h3>
                   <div className="mt-1 flex flex-wrap gap-x-2 text-sm text-mute">
                     <span className="flex items-center gap-1">
                       <User className={iconClass} />

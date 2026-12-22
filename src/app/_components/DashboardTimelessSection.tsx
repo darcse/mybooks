@@ -6,7 +6,7 @@ import { Infinity, User } from 'lucide-react';
 import Link from 'next/link';
 import { createClient } from '@/lib/supabase/client';
 import { useAuthState } from '@/hooks/useAuthState';
-import { formatAuthorName } from '@/lib/format';
+import { formatAuthorName, toPlainText } from '@/lib/format';
 import type { Photobook } from '@/app/photobook/types';
 import styles from './DashboardTimelessSection.module.css';
 
@@ -106,7 +106,7 @@ export function DashboardTimelessSection() {
                     {book.category ? <span className={styles.badge}>{book.category}</span> : null}
                     {book.status ? <span className={styles.badge}>{book.status}</span> : null}
                   </div>
-                  <h3 className={styles.title} dangerouslySetInnerHTML={{ __html: book.title }} />
+                  <h3 className={styles.title}>{toPlainText(book.title)}</h3>
                   <p className={styles.author}>{formatAuthorName(book.author)}</p>
                 </div>
               </Link>

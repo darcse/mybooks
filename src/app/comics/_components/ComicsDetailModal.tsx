@@ -3,7 +3,7 @@
 import { useEffect } from 'react';
 import { BookOpen, Bookmark, FileText, Pencil } from 'lucide-react';
 import { InlineDeleteConfirm } from '@/components/InlineDeleteConfirm';
-import { formatComicAuthorName } from '@/lib/format';
+import { formatComicAuthorName, toPlainText } from '@/lib/format';
 import type { Comic } from '../types';
 
 interface ComicsDetailModalProps {
@@ -40,10 +40,9 @@ export function ComicsDetailModal({
         >
           &times;
         </button>
-        <h2
-          className="mb-4 pr-8 text-xl font-medium text-ink"
-          dangerouslySetInnerHTML={{ __html: viewingComic.title }}
-        />
+        <h2 className="mb-4 pr-8 text-xl font-medium text-ink">
+          {toPlainText(viewingComic.title)}
+        </h2>
         <div className="mb-6 flex flex-col gap-6 border-b border-hairline pb-6 sm:flex-row">
           {viewingComic.cover_image_url ? (
             <img

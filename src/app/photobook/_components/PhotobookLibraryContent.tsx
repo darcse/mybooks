@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { Camera } from 'lucide-react';
 import { toast } from 'sonner';
@@ -108,14 +108,20 @@ export function PhotobookLibraryContent() {
   const [modelModalOpen, setModelModalOpen] = useState(false);
   const [registerPanelOpen, setRegisterPanelOpen] = useState(false);
 
+  const consumedViewIdRef = useRef<string | null>(null);
+
   const fetchLibrary = useCallback(async () => {
     setIsLoading(true);
     try {
       const client = createClient();
-      const { data } = await client
+      const { data, error } = await client
         .from('photobook')
         .select('*')
         .order('created_at', { ascending: false });
+      if (error) {
+        toast.error('목록을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.');
+        return;
+      }
       setLibrary((data as Photobook[]) || []);
     } finally {
       setIsLoading(false);
@@ -128,9 +134,15 @@ export function PhotobookLibraryContent() {
 
   useEffect(() => {
     const viewId = searchParams.get('view');
-    if (!viewId || library.length === 0) return;
-    const book = library.find((b) => String(b.id) === String(viewId));
-    if (book) setViewingPhotobook(book);
+    if (!viewId) {
+      consumedViewIdRef.current = null;
+      return;
+    }
+    if (library.length === 0 || consumedViewIdRef.current === viewId) return;
+    const book = library.find((b) => String(b.id) === viewId);
+    if (!book) return;
+    consumedViewIdRef.current = viewId;
+    setViewingPhotobook(book);
   }, [library, searchParams]);
 
   useEffect(() => {
@@ -248,7 +260,9 @@ export function PhotobookLibraryContent() {
       getBookDetailByIsbn(isbn)
         .then((r) => {
           if (r?.total_pages != null) {
-            setFormData((prev) => ({ ...prev, total_pages: r.total_pages || prev.total_pages }));
+            setFormData((prev) =>
+              prev.isbn !== isbn ? prev : { ...prev, total_pages: r.total_pages || prev.total_pages }
+            );
           }
         })
         .catch(() => {});

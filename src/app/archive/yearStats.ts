@@ -1,4 +1,5 @@
 import { createClient } from '@/lib/supabase/server';
+import { getKstYearMonth, monthStartDate, monthStartKstIso } from '@/lib/date';
 
 export type ArchiveMonthCard = {
   month: number;
@@ -58,8 +59,6 @@ function buildMonthThumbnails(lists: MonthImageLists): string[] {
 
 export async function loadArchiveYearStats(year: number): Promise<ArchiveMonthCard[]> {
   const supabase = await createClient();
-  const startIso = new Date(Date.UTC(year, 0, 1)).toISOString();
-  const endIso = new Date(Date.UTC(year + 1, 0, 1)).toISOString();
   const buckets: Record<number, Bucket> = {};
   const imagesByMonth: Record<number, MonthImageLists> = {};
   for (let mo = 1; mo <= 12; mo++) {
@@ -72,14 +71,14 @@ export async function loadArchiveYearStats(year: number): Promise<ArchiveMonthCa
       .select('finished_at,cover_image_url')
       .eq('status', '완독')
       .not('finished_at', 'is', null)
-      .gte('finished_at', startIso)
-      .lt('finished_at', endIso)
+      .gte('finished_at', monthStartDate(year, 1))
+      .lt('finished_at', monthStartDate(year + 1, 1))
       .order('finished_at', { ascending: false }),
     supabase
       .from('photobook')
       .select('created_at,cover_image_url')
-      .gte('created_at', startIso)
-      .lt('created_at', endIso),
+      .gte('created_at', monthStartKstIso(year, 1))
+      .lt('created_at', monthStartKstIso(year + 1, 1)),
   ]);
   if (booksRes.error) throw new Error(booksRes.error.message);
   if (photobookRes.error) throw new Error(photobookRes.error.message);
@@ -95,7 +94,7 @@ export async function loadArchiveYearStats(year: number): Promise<ArchiveMonthCa
   }
   for (const row of photobookRes.data ?? []) {
     if (!row.created_at) continue;
-    const mo = utcMonth(row.created_at);
+    const mo = getKstYearMonth(row.created_at).month;
     if (mo < 1 || mo > 12) continue;
     buckets[mo].photobooks += 1;
     pushUrl(imagesByMonth[mo].photobooks, row.cover_image_url);

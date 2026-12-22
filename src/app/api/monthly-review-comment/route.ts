@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient, getCurrentUser } from '@/lib/supabase/server';
+import { getKstYearMonth, monthStartDate, monthStartKstIso } from '@/lib/date';
 import { generateMonthlyReviewComment } from '@/lib/gemini';
 
 const MONTHLY_REVIEW_APP = 'mybooks';
@@ -43,18 +44,11 @@ export type MonthlyReviewTimeline = {
   }[];
 };
 
-function monthUtcIsoRange(year: number, month: number): { startIso: string; endExclusiveIso: string } {
-  const startIso = new Date(Date.UTC(year, month - 1, 1)).toISOString();
-  const endExclusiveIso = new Date(Date.UTC(year, month, 1)).toISOString();
-  return { startIso, endExclusiveIso };
-}
-
-function validYearMonth(year: number, month: number, now: Date): boolean {
+function validYearMonth(year: number, month: number): boolean {
   if (!Number.isInteger(year) || !Number.isInteger(month)) return false;
   if (month < 1 || month > 12) return false;
   if (year < 2026) return false;
-  const cy = now.getFullYear();
-  const cm = now.getMonth() + 1;
+  const { year: cy, month: cm } = getKstYearMonth();
   if (year > cy || (year === cy && month > cm)) return false;
   return true;
 }
@@ -87,20 +81,19 @@ async function loadTimeline(
   year: number,
   month: number,
 ): Promise<MonthlyReviewTimeline> {
-  const { startIso, endExclusiveIso } = monthUtcIsoRange(year, month);
   const [booksFinishedRes, photobookRes] = await Promise.all([
     supabase
       .from('books')
       .select('id,title,author,finished_at,status,cover_image_url,category,memo')
       .eq('status', '완독')
       .not('finished_at', 'is', null)
-      .gte('finished_at', startIso)
-      .lt('finished_at', endExclusiveIso),
+      .gte('finished_at', monthStartDate(year, month))
+      .lt('finished_at', monthStartDate(year, month + 1)),
     supabase
       .from('photobook')
       .select('id,title,author,cover_image_url,category,created_at')
-      .gte('created_at', startIso)
-      .lt('created_at', endExclusiveIso),
+      .gte('created_at', monthStartKstIso(year, month))
+      .lt('created_at', monthStartKstIso(year, month + 1)),
   ]);
   if (booksFinishedRes.error) throw new Error(booksFinishedRes.error.message);
   if (photobookRes.error) throw new Error(photobookRes.error.message);
@@ -122,8 +115,7 @@ export async function GET(req: NextRequest) {
     const refresh =
       req.nextUrl.searchParams.get('refresh') === '1' ||
       req.nextUrl.searchParams.get('refresh') === 'true';
-    const now = new Date();
-    if (!validYearMonth(y, m, now)) {
+    if (!validYearMonth(y, m)) {
       return NextResponse.json({ error: '연도 또는 월이 올바르지 않습니다.' }, { status: 400 });
     }
     const supabase = await createClient();

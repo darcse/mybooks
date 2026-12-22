@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { List, User, X } from 'lucide-react';
+import { toPlainText } from '@/lib/format';
 import { categoryOptions, rankFilterOptions } from '../constants';
 import type { Photobook } from '../types';
 
@@ -224,10 +225,9 @@ export function PhotobookList({
                       ) : null}
                     </div>
                   )}
-                  <h3
-                    className="line-clamp-2 text-sm font-medium leading-tight text-ink"
-                    dangerouslySetInnerHTML={{ __html: book.title }}
-                  />
+                  <h3 className="line-clamp-2 text-sm font-medium leading-tight text-ink">
+                    {toPlainText(book.title)}
+                  </h3>
                   {book.author && (
                     <button
                       type="button"
