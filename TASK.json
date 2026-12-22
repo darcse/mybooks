@@ -1,35 +1,23 @@
 {
-  "id": "T-023",
-  "reason": "spec-change",
-  "origin": "JW 요청(2026-12-22): 움직이는 서재 개편 메인 B",
-  "review": "codex",
-  "feature_id": "UX-013",
-  "goal": "헤더와 홈 모빌 아래 영역(소장 도서 통계·카테고리 분포, 최근 구입 도서·코믹스, Timeless, footer)을 움직이는 서재 시안 모양으로 바꾼다.",
-  "context": "[기준] docs/design/moving-library/mybooks.html의 <style>과 home()·rack() 함수가 원본이다. 파일이 900KB이고 5~7행은 data URI라 통째로 읽지 말고 8행 이후를 긴 줄은 잘라서 읽는다. 원칙은 DESIGN-BRIEF.md 3절, 결정은 docs/decisions.tsv D-006~D-008, D-012~D-014. 시안의 innerHTML 조립은 JSX로 옮기고 시안의 예시 데이터·검색/등록 아이콘·JW 아바타·#demo 막대·시안 안내 문구는 옮기지 않는다. 색은 CSS 변수를 쓴다.\n[헤더] Navigation은 앱 전체에 적용한다. 폭은 min(91%,1360px), 아래 1.6px --ink 선, sticky 유지. 로고는 기울어진 세 막대 표시(마지막 주황)+'mybooks' 굵게(데스크톱 35px, 740px 이하 28px). 메뉴 17px/600, 현재 메뉴는 글자 아래 6px 주황 점(aria-current 유지). 1024px 이상은 한 줄 80px: 로고 / 가운데 메뉴 / 오른쪽 외부 앱 링크 4개+로그인·로그아웃. 1024px 미만은 두 줄: 첫 줄 로고+햄버거, 둘째 줄 메뉴 4개 항상 표시. 햄버거에는 계정과 외부 앱만 남긴다(D-012). 폭 360px에서 가로로 넘치지 않아야 한다. 열린 메뉴와 배경의 위치는 지금 56px(top-14, 3.5rem) 고정이므로 새 높이에 맞춘다. 로그인 화면에서 메뉴를 숨기는 동작, Esc 닫기, body 스크롤 잠금은 유지한다. globals.css의 nav-menu-link 클래스는 archive/page.tsx도 쓰므로 바꾸지 말고 헤더 전용 모듈 CSS를 쓴다.\n[모빌 높이] MovingLibrary.module.css의 무대 폭 공식 196px(기본)·346px(1200px 이하)은 헤더 57px 기준이다. 새 헤더 높이 차이만큼 함께 늘린다. 1024~1200px에서도 헤더는 한 줄이다. 그 아래 폭의 두 줄 헤더 높이도 반영해 1440×900·1200×800에서 캡션이 첫 화면에 들어오는 조건을 지킨다. 이 파일은 그 수치만 바꾼다.\n[통계] Summary 제목(h2)과 두 카드를 없애고 시안 .category 한 구획으로 합친다(D-014). 왼쪽: h2 '소장 도서'(/books 링크)와 '전체 N권　보유 N권　읽는 중 N권' — 각각 /books?ownership=전체, /books?ownership=보유중, /books?status=읽는중 링크. 완독 수는 모빌 오른쪽 위에 이미 있으므로 넣지 않는다. 오른쪽: 카테고리별 보유 권수에 비례하는 가로 막대(첫 조각 주황, 나머지 --ink)와 범례 '카테고리 완독/보유'. 막대 조각과 범례는 /books?category={cat}&ownership=보유중. 정렬과 집계는 기존 buildSortedBookCategories를 그대로 쓴다(범례 순서를 시안처럼 권수순으로 바꾸지 않는다). 막대 조각은 aria-label에 카테고리와 권수를 넣고, 범례와 중복되는 초점 이동은 피한다. 수치 계산은 지금 BookStats와 같은 조건을 유지한다. 보유 도서 0권·등록 도서 0권 문구를 둔다. 조회 오류는 0권으로 보이지 않게 별도 문구로 구분한다. 접기 버튼은 없앤다.\n[최근 구입·Timeless] 'Recent Picks' 큰 제목을 없애고 시안 rack 구획 3개(최근 구입 도서 / 최근 구입 코믹스 / Timeless)로 만든다. 각 h2 28px(740px 이하 23px), 4칸 격자(740px 이하 2칸), 각 칸은 작은 표지(칸 폭의 35%, 3:4)+제목·저자. 각 구획에 '더보기' 링크(/books, /comics, /photobook) 유지. 표시 수는 5권에서 4권으로 줄인다. 정렬 기준은 유지(도서 purchase_date, 코믹스 created_at). 768px에서 글자가 세로로 눌리지 않게 한다. 표지는 src/lib/cover.ts의 coverCandidates를 써서 큰 이미지→원본→대체 표지 순으로 넘어가게 하고 loading='lazy'를 쓴다(MovingLibrary.tsx의 처리 방식 참고). 표지 그림자는 시안 값(D-006은 표지에만 그림자 허용). 제목은 toPlainText, 저자는 도서·포토북 formatAuthorName, 코믹스 formatComicAuthorName.\n[성인·권한] 비로그인일 때 성인 도서·코믹스는 지금처럼 '19' 자리표시와 누르면 로그인 안내 toast를 유지하고 표지 이미지를 넣지 않는다(RecentPicksAdultRow를 새 칸 모양에 맞춘다). Timeless는 로그인 때만 보이고, 30건 중 무작위 4건, 로딩 자리표시, 0건이면 구획 숨김을 유지한다(D-013: 별점·카테고리·상태 표시는 없앤다).\n[footer] 위 1px --hairline, 양끝 배치, 13px --mute, 위 여백 70px 안팎. 문구는 지금 두 줄을 그대로 쓴다.\n[정리] 내 변경으로 안 쓰게 된 파일·CSS(CategoryStatsCollapse, _dashboardIcons, DashboardLayout.module.css, DashboardTimelessSection.module.css 등)는 다른 참조가 없는지 확인한 뒤 지운다. 로딩 스켈레톤은 새 모양에 맞춘다.\n과거 사례: Tailwind v4는 정의되지 않은 토큰 클래스를 tsc·build가 잡지 못하므로 새 클래스의 토큰이 @theme에 있는지 직접 확인한다(출처 [[Tailwind v4에서 정의되지 않은 토큰 클래스는 tsc와 build가 잡지 못한다]], 1회 사례). 레이어 밖 전역 규칙은 유틸리티를 덮는다(출처 [[전역 CSS는 레이어 안에 둔다 — 레이어 밖 규칙은 Tailwind v4 유틸리티를 모두 덮는다]], 1회 사례).",
+  "id": "T-024",
+  "reason": "rework",
+  "origin": "T-023 화면 확인에서 발견, JW 요청(2026-12-22)",
+  "review": "none",
+  "feature_id": "UX-012",
+  "goal": "폭 360px 홈에서 생기는 2px 가로 넘침을 없앤다.",
+  "context": "움직이는 모빌 무대(T-022)에서 생긴다. 740px 이하 .stageMobile에 overflow-x: clip을 넣는다. 플래너 직접 수정(스타일 1줄).",
   "scope": {
     "in": [
-      "src/components/layout/Navigation.tsx와 헤더 전용 모듈 CSS",
-      "src/app/page.tsx",
-      "src/app/_components/의 BookStats·CategoryStats·CategoryStatsCollapse·RecentPicks·RecentPicksAdultRow·DashboardTimelessSection·_dashboardIcons·_utils 및 관련 CSS(신규·삭제 포함)",
-      "src/app/_components/MovingLibrary.module.css(무대 높이 수치만)"
+      "src/app/_components/MovingLibrary.module.css"
     ],
     "out": [
-      "모빌 전시의 모양·선정 로직",
-      "도서 목록·상세 모달",
-      "다른 화면의 본문 폭(1240px 유지, D-007)",
-      "DB·SQL·RLS",
-      "새 패키지 설치",
-      "docs·feature_list·HANDOFF.md 수정"
+      "그 밖의 파일"
     ]
   },
   "done": [
-    "헤더가 시안 모양이고 1024px 미만에서 메뉴 4개 둘째 줄+햄버거(계정·외부 앱)로 바뀐다",
-    "홈 통계가 막대+완독/보유 범례 한 구획이고 기존 필터 링크가 동작한다",
-    "최근 구입 도서·코믹스·Timeless가 같은 4칸 모양(740px 이하 2칸)이다",
-    "비로그인 성인 항목 처리와 Timeless 로그인 전용이 유지된다",
-    "모빌 무대 높이 수치가 새 헤더에 맞다",
-    "npx tsc --noEmit, npm run lint, npm run build:check 통과"
+    "360px에서 문서 가로 폭이 360px이다",
+    "npx tsc --noEmit, npm run lint 통과"
   ],
   "status": "done",
-  "result": "[변경 요약]\n- 헤더: Navigation.tsx를 새 Navigation.module.css로 옮김. 폭 min(91%,1360px), 아래 1.6px --ink 선, sticky 유지. 로고는 기울어진 세 막대(마지막 --accent-orange)+mybooks 855(740px 이하 28px). 메뉴 17px/600, aria-current='page'일 때 6px 주황 점. 1024px 이상은 80px 한 줄(로고/가운데 메뉴/외부 앱 4개+로그인·로그아웃). 1024px 미만은 두 줄(60px 로고+햄버거, 44px 메뉴 4개 space-between, 740px 이하 56px+44px, 15px). 햄버거 패널은 계정과 외부 앱만 남김. 열린 메뉴 배경·패널 위치는 --nav-h 변수(81.6/105.6/101.6px)로 맞춤. 로그인 화면 메뉴 숨김(.bare로 한 줄 높이), Esc 닫기, body 스크롤 잠금은 그대로. globals.css nav-menu-link는 손대지 않음(archive가 계속 씀).\n- 모빌 무대: MovingLibrary.module.css 196px→221px, 346px→371px(헤더 57→81.6px, +25), 1024px 미만 두 줄 헤더(105.6px, +49)용으로 395px 규칙 1개 추가. 수치 외 변경 없음.\n- 통계: BookStats+CategoryStats(+Collapse)를 새 CollectionStats.tsx 한 구획(.category)으로 합침. 왼쪽 h2 '소장 도서'(/books)와 전체·보유·읽는 중 링크(기존 href 그대로), 오른쪽 보유 권수 비례 막대(첫 조각 주황, 나머지 --ink)+범례 '카테고리 완독/보유'. 막대·범례는 /books?category=…&ownership=보유중. 막대 조각은 aria-label·title='{카테고리} {N}권', tabIndex=-1(범례와 초점 중복 방지). 집계는 buildSortedBookCategories 그대로, 수치 쿼리는 BookStats와 같은 조건(완독 쿼리만 제거). 등록 0권 '등록된 도서가 없습니다.', 보유 0권 '보유 중인 도서가 없습니다.', 조회 오류는 '소장 도서 통계를 불러오지 못했습니다.'로 따로 표시. 접기 버튼 제거.\n- 최근 구입·Timeless: 새 HomeRack.tsx(RackSection·RackGrid·RackLink·RackText·RackEmpty·RackSkeletonGrid, RACK_SIZE=4)와 RackCover.tsx(client, coverCandidates로 큰 이미지→원본→빈 대체 표지, loading=lazy, 하이드레이션 전 실패한 이미지도 complete+naturalWidth로 다음 후보로 넘김). h2 28px(740px 이하 23px), 4칸(740px 이하 2칸), 표지 35%·3:4, 시안 cover 모서리·책등 그라데이션·inset 0.5px 그림자, hover 들림. 더보기 링크(/books, /comics, /photobook) 유지. 표시 수 5→4, 정렬 유지. 제목 toPlainText, 저자 도서·포토북 formatAuthorName, 코믹스 formatComicAuthorName(이전에는 성인 칸이 코믹스도 formatAuthorName이었음).\n- 성인·권한: RecentPicksAdultRow를 새 칸 모양으로 바꿈(title·author를 문자열로 받음). 비로그인 성인 항목은 '19' 자리표시, 이미지 없음, 누르면 기존 toast. Timeless는 로그인 때만, 30건 중 무작위 4건, 로딩 스켈레톤, 0건이면 숨김 유지. 별점·카테고리·상태·오버레이 제거.\n- footer: HomeSections.module.css .footer(위 1px --hairline, 양끝, 13px --mute, margin-top 70px). 문구 두 줄 그대로.\n- 정리: BookStats.tsx, CategoryStats.tsx, CategoryStatsCollapse.tsx, _dashboardIcons.tsx, DashboardLayout.module.css, DashboardTimelessSection.module.css 삭제(src 전체에 다른 참조 없음 확인). page.tsx의 Summary 제목·BarChart3 제거, pb-16 제거(footer 아래 여백 48px로 대체).\n\n[건너뛴 항목] 없음.\n\n[판단해서 정한 것]\n- D-012는 '740px 이하'로 적혀 있지만 TASK context의 '1024px 미만 두 줄'을 따랐다. 결정 문서와 어긋나니 플래너 확인 필요.\n- 두 줄 헤더 높이를 고정값(60+44, 740px 이하 56+44)으로 정해 무대 공식과 오버레이 위치를 계산 가능하게 했다. 741~1023px 메뉴 글자는 17px, 740px 이하 15px.\n- 헤더·범례·더보기 hover는 시안의 빨강(--red=#b72d0d) 대신 opacity/--ink로 처리했다(D-006 주황·러스트 사용 범위 때문). 로고 막대의 주황은 TASK 지시대로 사용.\n- 데스크톱 외부 앱 아이콘은 시안 .symbol처럼 테두리 없는 36×40, 로그아웃은 15px/600 텍스트. 햄버거 패널 안 버튼 모양은 기존 그대로.\n- 대체 표지는 작은 칸이라 글자 없이 --surface 빈 표지로 둠.\n- 741~1000px에서 칸 글자 15px·간격 10px로 줄이고(시안 1000px 규칙 일부), 제목 2줄 말줄임·overflow-wrap:anywhere·min-width:0으로 768px에서 세로 눌림을 막음.\n- Timeless 쿼리 select를 쓰는 열(id,title,author,cover_image_url)로 줄임. 정렬·limit 30·무작위 4건은 동일.\n- 통계·칸 스타일은 Tailwind 토큰 대신 CSS 모듈+var()로 썼다. 새 Tailwind 클래스는 기본 스케일(mt-2, h-10, w-60, w-4/5, w-1/2, size-6, h-[30px], mt-[22px])뿐이고 globals @theme이 spacing을 재정의하지 않음을 확인.\n- 새 파일을 만들고 기존 컴포넌트 일부(RecentPicks, DashboardTimelessSection, RecentPicksAdultRow, page.tsx)는 구조가 통째로 바뀌어 전체 교체했다.\n\n[검증]\n- npx tsc --noEmit: 통과\n- npm run lint: 0 errors, 17 warnings(모두 기존 다른 화면 no-img-element, 이번 변경 파일 경고 없음)\n- npm run build:check: 통과\n- 계산 확인: 1440×900 무대 높이 약 586px+헤더 82px+캡션 → 약 770px, 1200×800 헤더 82+제목부 약 150+무대 약 429+캡션 → 약 760px로 첫 화면 안.\n\n[git diff --stat] (feature_list/UX.json은 플래너 기존 변경, 제외)\n- 수정: Navigation.tsx 158, page.tsx 33, RecentPicks.tsx 194, DashboardTimelessSection.tsx 87, RecentPicksAdultRow.tsx 19, MovingLibrary.module.css 11\n- 삭제: BookStats.tsx, CategoryStats.tsx, CategoryStatsCollapse.tsx, _dashboardIcons.tsx, DashboardLayout.module.css, DashboardTimelessSection.module.css\n- 신규: Navigation.module.css, CollectionStats.tsx, HomeRack.tsx, RackCover.tsx, HomeSections.module.css\n- 추적 파일 기준 365 insertions, 1246 deletions(신규 파일 제외)\n\n[브라우저에서 확인할 점]\n- 1440×900, 1200×800에서 모빌 캡션이 첫 화면에 들어오는지, 1024~1200px 한 줄 헤더가 겹치지 않는지\n- 1023px·768px·360px에서 두 줄 헤더, 메뉴 4개 가로 넘침 없음, 현재 메뉴 주황 점 위치, 햄버거 패널(계정·외부 앱)과 어두운 배경이 헤더 바로 아래서 시작하는지, Esc·배경 클릭 닫기, 스크롤 잠금\n- /login에서 메뉴·햄버거가 숨고 헤더가 한 줄 높이인지\n- 통계 막대 비율·첫 조각 주황, 범례·막대·전체/보유/읽는 중 링크 필터 동작, Tab 이동이 범례만 거치는지\n- 최근 구입 도서·코믹스·Timeless 4칸/2칸, 768px에서 제목이 세로로 눌리지 않는지, 표지 실패 시 원본→빈 표지로 넘어가는지\n- 비로그인: 성인 항목 '19' 칸과 toast, Timeless 숨김 / 로그인: Timeless 로딩 후 4건\n- 다른 화면(도서·코믹스·포토북·아카이브)에서 새 헤더가 본문(1240px)과 어울리는지\n\n[플래너 최종 검수]\n검수: 지적 1 / 반영 1 / 반박 0\n- 반영: 표지 실패가 effect와 onError에서 겹치면 원본 후보를 건너뛰는 문제(RackCover.tsx)\n플래너 추가 수정 1건: 크기 0 응답(load 이벤트, naturalWidth 0)도 실패로 처리(RackCover.tsx). 브라우저 확인은 하지 않음."
+  "result": "740px 이하 .stageMobile에 overflow-x: clip 추가(1줄). tsc 통과, lint 0 errors(기존 경고 17). 에고 라이트 360px에서 12초간 1초 간격 측정, scrollWidth 360 유지. build:check는 CSS 1줄이라 생략."
 }
