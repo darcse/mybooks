@@ -591,7 +591,7 @@ export function BookHighlightsPageContent({
               onClick={() => setSelectedViewingBookId(headerBook.id)}
               className="text-left text-lg font-medium text-ink hover:text-body"
             >
-              <span className="font-serif">{toPlainText(headerBook.title)}</span>
+              <span className="font-title">{toPlainText(headerBook.title)}</span>
             </button>
             {headerBook.author ? (
               <p className="mt-2 text-sm text-body">
@@ -834,7 +834,7 @@ export function BookHighlightsPageContent({
                         onClick={() => setSelectedViewingBookId(item.book.id)}
                         className="text-left text-base font-medium text-ink hover:text-body"
                       >
-                        <span className="font-serif">{toPlainText(item.book.title)}</span>
+                        <span className="font-title">{toPlainText(item.book.title)}</span>
                       </button>
                       {item.book.author ? (
                         <p className="mt-1 text-sm text-body">{formatAuthorName(item.book.author)}</p>
@@ -962,7 +962,7 @@ export function BookHighlightsPageContent({
             </button>
             <h3 id={createDialogTitleId} className="mb-1 pr-8 text-lg font-medium text-ink">하이라이트 등록</h3>
             <p className="mb-5 truncate text-sm text-body">
-              <span className="font-serif">{toPlainText(selectedFilterBook.title)}</span>
+              <span className="font-title">{toPlainText(selectedFilterBook.title)}</span>
             </p>
             <div className="space-y-4">
               <textarea

@@ -670,5 +670,4 @@ Collage art sits in portrait tiles on the home (308px wide) and square tiles in 
 
 - 이 앱은 라이트 전용이다. 다크 모드와 테마 토글은 두지 않는다.
 - 서체는 본문·UI에 Inter를 쓴다. Anthropic Sans/Serif/Mono는 전용 서체라 사용하지 않는다.
-- 세리프는 Noto Serif KR을 쓴다. 적용은 후속 TASK에서 한다.
-- 세리프는 책 제목·모달 제목 등 일부에만 쓰고, 나머지 UI는 산세리프를 유지한다.
+- 책 제목·모달 제목은 Pretendard를 쓴다(`font-title`). 세리프는 쓰지 않는다(D-003).

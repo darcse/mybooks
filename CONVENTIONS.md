@@ -226,7 +226,7 @@ mybooks는 라이트 단일 테마다(다크모드·테마 토글 없음). 디�
 ### 테마
 
 - 라이트 전용. `theme-mode`·`prefers-color-scheme` 분기와 `dark:` 접두를 쓰지 않는다
-- 서체: 본문·UI는 Inter, 세리프(Noto Serif KR)는 책 제목·모달 제목 등 일부에만(적용은 후속 TASK)
+- 서체: 본문·UI는 Inter, 책 제목·모달 제목은 Pretendard(`font-title`). 세리프는 쓰지 않는다
 
 - **elevation은 배경색으로만** — drop shadow 절대 사용 금지
   - 페이지 배경: `--canvas`

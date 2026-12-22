@@ -82,7 +82,7 @@ export function ReadingYearAnalysisChart({
                       />
                     )}
                     <div className="flex-1 min-w-0">
-                      <p className="font-serif text-sm font-medium truncate">{book.title}</p>
+                      <p className="font-title text-sm font-medium truncate">{book.title}</p>
                       <p className="text-xs text-mute truncate">{book.author ?? ''}</p>
                       <p className="text-xs text-mute truncate mt-0.5">{book.category}</p>
                     </div>
