@@ -29,6 +29,7 @@ function ProgressRing({
       height={size}
       viewBox={`0 0 ${size} ${size}`}
       className="-rotate-90"
+      aria-hidden
     >
       <circle
         cx={size / 2}
@@ -92,7 +93,7 @@ export function ReadingStatsOverview({
             <p className="text-2xl font-bold" style={{ color }}>
               {value}
             </p>
-            <p className="text-xs opacity-60 mt-0.5">{label}</p>
+            <p className="text-xs text-mute mt-0.5">{label}</p>
           </div>
         ))}
       </div>
@@ -133,11 +134,11 @@ export function ReadingStatsOverview({
                   <span className="text-lg font-bold" style={{ color }}>
                     {current}
                   </span>
-                  <span className="text-[10px] opacity-50">/ {goal}</span>
+                  <span className="text-[10px] text-mute">/ {goal}</span>
                 </div>
               </div>
               <p className="text-xs font-semibold opacity-70">{label}</p>
-              <p className="text-xs opacity-50">
+              <p className="text-xs text-mute">
                 {goal > 0 ? Math.round((current / goal) * 100) : 0}% 달성
               </p>
             </div>
@@ -162,7 +163,7 @@ export function ReadingStatsOverview({
                 <button
                   key={book.id}
                   type="button"
-                  className="w-full text-left rounded-lg transition-opacity hover:opacity-85 focus:outline-none"
+                  className="w-full text-left rounded-lg transition-opacity hover:opacity-85"
                   onClick={() => onReadingBookClick?.(book)}
                 >
                   <div className="flex items-center gap-3 mb-1.5">
@@ -178,7 +179,7 @@ export function ReadingStatsOverview({
                       <p className="font-serif text-sm font-medium truncate">
                         {book.title}
                       </p>
-                      <p className="text-xs opacity-50 truncate">
+                      <p className="text-xs text-mute truncate">
                         {book.author}
                       </p>
                     </div>

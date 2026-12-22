@@ -79,6 +79,7 @@ export function PhotobookList({
               <input
                 className="h-[38px] w-full rounded-md border border-hairline bg-surface-elevated px-3 py-2 pr-8 text-sm text-ink outline-none focus:border-[var(--hairline-strong)]"
                 placeholder="제목, 모델 검색..."
+                aria-label="제목, 모델 검색"
                 value={listSearchQuery}
                 onChange={(e) => setListSearchQuery(e.target.value)}
               />
@@ -106,6 +107,7 @@ export function PhotobookList({
               type="button"
               className="inline-flex h-[34px] shrink-0 items-center gap-2 rounded-md border border-hairline bg-surface-elevated px-4 text-[13px] font-medium text-body hover:text-ink"
               onClick={() => setFiltersOpen((o) => !o)}
+              aria-expanded={filtersOpen}
             >
               <span>필터</span>
               {hasActiveFilters && (
@@ -130,6 +132,7 @@ export function PhotobookList({
                     className="group inline-flex h-[34px] items-center gap-1.5 rounded-md border border-hairline bg-surface px-3 text-[13px] font-medium text-body hover:text-ink"
                   >
                     <span className="max-w-[120px] truncate">{f.label}</span>
+                    <span className="sr-only">필터 해제</span>
                     <X className="size-3 opacity-45 group-hover:opacity-80" strokeWidth={2} />
                   </button>
                 ))}
@@ -142,6 +145,7 @@ export function PhotobookList({
         <div className="mb-4 flex w-full flex-wrap justify-end gap-2">
           <select
             className="h-[38px] rounded-md border border-hairline bg-surface-elevated px-3 py-2 text-sm text-ink"
+            aria-label="카테고리 필터"
             value={listCategoryFilter}
             onChange={(e) => setListCategoryFilter(e.target.value)}
           >
@@ -154,6 +158,7 @@ export function PhotobookList({
           </select>
           <select
             className="h-[38px] rounded-md border border-hairline bg-surface-elevated px-3 py-2 text-sm text-ink"
+            aria-label="별점 필터"
             value={listRankFilter}
             onChange={(e) => setListRankFilter(e.target.value)}
           >
@@ -165,6 +170,7 @@ export function PhotobookList({
           </select>
           <select
             className="h-[38px] rounded-md border border-hairline bg-surface-elevated px-3 py-2 text-sm text-ink"
+            aria-label="정렬 순서"
             value={listSortOrder}
             onChange={(e) => setListSortOrder(e.target.value)}
           >
@@ -174,7 +180,7 @@ export function PhotobookList({
           </select>
         </div>
       )}
-      <p className="mb-3 text-sm font-medium text-body">
+      <p className="mb-3 text-sm font-medium text-body" role="status">
         총 <span className="text-ink">{totalFilteredCount}</span>권
       </p>
       {totalFilteredCount === 0 ? (
@@ -194,7 +200,7 @@ export function PhotobookList({
                   {book.cover_image_url ? (
                     <img
                       src={book.cover_image_url}
-                      alt="표지"
+                      alt=""
                       className="h-full w-full object-cover"
                     />
                   ) : (
@@ -204,7 +210,7 @@ export function PhotobookList({
                   )}
                   {book.rank > 0 && (
                     <div className="absolute right-2 top-2 rounded-sm bg-black/50 px-2 py-0.5 text-xs font-medium text-white backdrop-blur-sm">
-                      ★ {book.rank}
+                      <span className="sr-only">별점 </span>★ {book.rank}
                     </div>
                   )}
                 </div>
@@ -225,8 +231,14 @@ export function PhotobookList({
                       ) : null}
                     </div>
                   )}
-                  <h3 className="line-clamp-2 text-sm font-medium leading-tight text-ink">
-                    {toPlainText(book.title)}
+                  <h3 className="text-sm font-medium leading-tight text-ink">
+                    <button
+                      type="button"
+                      className="line-clamp-2 w-full cursor-pointer text-left focus-visible:-outline-offset-2!"
+                      onClick={() => onItemClick?.(book)}
+                    >
+                      {toPlainText(book.title)}
+                    </button>
                   </h3>
                   {book.author && (
                     <button

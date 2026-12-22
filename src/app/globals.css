@@ -72,3 +72,27 @@ body {
     color: var(--ink);
   }
 }
+
+:focus-visible:not([role="dialog"], main) {
+  outline: 2px solid var(--accent-blue);
+  outline-offset: 2px;
+}
+
+/* iOS는 16px 미만 입력창에 초점이 가면 화면을 자동 확대한다 */
+@supports (-webkit-touch-callout: none) {
+  input:not([type="checkbox"], [type="radio"]),
+  select,
+  textarea {
+    font-size: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

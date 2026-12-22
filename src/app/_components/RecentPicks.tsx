@@ -120,7 +120,7 @@ export async function RecentPicks() {
                     {book.cover_image_url ? (
                       <img
                         src={book.cover_image_url}
-                        alt="표지"
+                        alt=""
                         className="h-14 w-10 shrink-0 rounded-sm border border-hairline object-cover"
                       />
                     ) : (
@@ -159,7 +159,7 @@ export async function RecentPicks() {
                     {book.cover_image_url ? (
                       <img
                         src={book.cover_image_url}
-                        alt="표지"
+                        alt=""
                         className="h-14 w-10 shrink-0 rounded-sm border border-hairline object-cover"
                       />
                     ) : (
@@ -201,7 +201,7 @@ export async function RecentPicks() {
                     {comic.cover_image_url ? (
                       <img
                         src={comic.cover_image_url}
-                        alt="표지"
+                        alt=""
                         className="h-14 w-10 shrink-0 rounded-sm border border-hairline object-cover"
                       />
                     ) : (

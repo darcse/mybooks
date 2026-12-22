@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { BookOpen, FileText, Pencil } from 'lucide-react';
 import { InlineDeleteConfirm } from '@/components/InlineDeleteConfirm';
 import { toPlainText } from '@/lib/format';
+import { useModalDialog } from '@/hooks/useModalDialog';
 import type { Photobook, SameModelPhotobookItem } from '../types';
 import { displayPhotobookCategory, displayPhotobookStatus } from '../utils';
 import { SameModelPhotobooks } from './SameModelPhotobooks';
@@ -45,6 +46,8 @@ export function PhotobookDetailModal({
   const [wikiData, setWikiData] = useState<WikiSummary | null>(null);
   const [wikiLoading, setWikiLoading] = useState(false);
 
+  const { dialogProps, titleId } = useModalDialog(onClose);
+
   useEffect(() => {
     document.body.style.overflow = 'hidden';
     return () => {
@@ -80,15 +83,16 @@ export function PhotobookDetailModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
-      <div className="relative max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-sm border border-hairline bg-surface p-8">
+      <div {...dialogProps} className="relative max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-sm border border-hairline bg-surface p-8">
         <button
           type="button"
           onClick={onClose}
           className="absolute right-5 top-4 text-2xl font-medium text-mute hover:text-ink"
+          aria-label="닫기"
         >
           &times;
         </button>
-        <h2 className="mb-4 pr-8 text-xl font-medium text-ink">
+        <h2 id={titleId} className="mb-4 pr-8 text-xl font-medium text-ink">
           {toPlainText(viewingPhotobook.title)}
         </h2>
         <div className="mb-6 flex flex-col gap-6 border-b border-hairline pb-6 sm:flex-row">
@@ -140,7 +144,13 @@ export function PhotobookDetailModal({
           </p>
           <p>
             <strong className="text-ink">별점:</strong>{' '}
-            {viewingPhotobook.rank > 0 ? '⭐'.repeat(viewingPhotobook.rank) : '미평가'}
+            {viewingPhotobook.rank > 0 ? (
+              <span role="img" aria-label={`${viewingPhotobook.rank}점`}>
+                {'⭐'.repeat(viewingPhotobook.rank)}
+              </span>
+            ) : (
+              '미평가'
+            )}
           </p>
         </div>
         <div className="space-y-4 border-t border-hairline pt-6 text-sm">

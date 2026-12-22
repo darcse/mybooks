@@ -267,7 +267,7 @@ export function MonthlyTimeline({ year, month }: Props) {
                         {b.cover_image_url ? (
                           <img
                             src={b.cover_image_url}
-                            alt="표지"
+                            alt=""
                             className="block h-full w-full object-cover object-top"
                           />
                         ) : (

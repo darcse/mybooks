@@ -18,13 +18,14 @@ export function SameModelPhotobooks({ modelName, items, open, onToggle }: SameMo
       <button
         type="button"
         onClick={onToggle}
+        aria-expanded={open}
         className="flex w-full items-center justify-between py-2 text-left text-sm font-medium text-body hover:text-ink"
       >
         <span className="flex items-center gap-2">
           <Camera className="size-4 shrink-0 text-mute" strokeWidth={1.5} />
           {modelName}의 다른 사진집
         </span>
-        <span className="text-mute">{open ? '−' : '+'}</span>
+        <span className="text-mute" aria-hidden>{open ? '−' : '+'}</span>
       </button>
       {open && (
         <div className="pt-2 pb-2">

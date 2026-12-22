@@ -35,6 +35,7 @@ export default async function ArchivePage({ searchParams }: Props) {
             <Link
               key={yy}
               href={`/archive?year=${yy}`}
+              aria-current={active ? 'page' : undefined}
               className={`nav-menu-link rounded-sm border px-3 py-1.5 text-sm font-medium ${
                 active ? 'nav-menu-link-selected' : 'border-transparent'
               }`}

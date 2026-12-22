@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import { useModalDialog } from '@/hooks/useModalDialog';
 import type { Book } from '../types';
 import { ReadingYearlyChart } from './ReadingYearlyChart';
 import { ReadingCategoryChart } from './ReadingCategoryChart';
@@ -46,6 +47,8 @@ export function ReadingStatsModal({
     stats3BooksByMonth,
   } = useReadingStatsData(library, selectedYear, setSelectedYear, stats3Year, thisYear, thisMonth);
 
+  const { dialogProps, titleId } = useModalDialog(onClose);
+
   useEffect(() => {
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
@@ -66,22 +69,24 @@ export function ReadingStatsModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
-      <div className="relative flex h-[85vh] w-full max-w-lg flex-col rounded-sm border border-hairline bg-surface p-6">
+      <div {...dialogProps} className="relative flex h-[85vh] w-full max-w-lg flex-col rounded-sm border border-hairline bg-surface p-6">
         <button
           type="button"
           onClick={onClose}
           className="absolute right-5 top-4 text-2xl font-medium text-mute hover:text-ink"
+          aria-label="닫기"
         >
           &times;
         </button>
 
-        <h2 className="mb-5 font-serif text-xl font-medium text-ink">독서 기록</h2>
+        <h2 id={titleId} className="mb-5 font-serif text-xl font-medium text-ink">독서 기록</h2>
 
         <div className="flex gap-2 mb-6 shrink-0">
           <button
             type="button"
             className={tabClass('overview')}
             onClick={() => setActiveTab('overview')}
+            aria-pressed={activeTab === 'overview'}
           >
             현황 & 목표
           </button>
@@ -89,6 +94,7 @@ export function ReadingStatsModal({
             type="button"
             className={tabClass('stats')}
             onClick={() => setActiveTab('stats')}
+            aria-pressed={activeTab === 'stats'}
           >
             통계
           </button>
@@ -96,6 +102,7 @@ export function ReadingStatsModal({
             type="button"
             className={tabClass('stats2')}
             onClick={() => setActiveTab('stats2')}
+            aria-pressed={activeTab === 'stats2'}
           >
             통계2
           </button>
@@ -103,6 +110,7 @@ export function ReadingStatsModal({
             type="button"
             className={tabClass('stats3')}
             onClick={() => setActiveTab('stats3')}
+            aria-pressed={activeTab === 'stats3'}
           >
             통계3
           </button>

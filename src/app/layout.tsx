@@ -33,8 +33,6 @@ export const viewport: Viewport = {
   themeColor: "#faf9f5",
   width: "device-width",
   initialScale: 1,
-  maximumScale: 1,
-  userScalable: false,
 };
 
 export default function RootLayout({
@@ -45,8 +43,16 @@ export default function RootLayout({
   return (
     <html lang="ko">
       <body className={`${inter.variable} ${notoSerifKr.variable} min-h-screen font-sans antialiased`}>
+        <a
+          href="#main-content"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-2 focus:z-[60] focus:rounded-md focus:border focus:border-hairline focus:bg-surface-elevated focus:px-4 focus:py-2 focus:text-sm focus:text-ink"
+        >
+          본문 바로가기
+        </a>
         <Navigation />
-        {children}
+        <main id="main-content" tabIndex={-1}>
+          {children}
+        </main>
         <ThemeAwareToaster />
       </body>
     </html>

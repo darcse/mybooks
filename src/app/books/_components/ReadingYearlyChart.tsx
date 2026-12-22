@@ -48,7 +48,7 @@ function MonthlyCompletionBarChartSVG({
         height="100%"
         preserveAspectRatio="none"
         role="img"
-        aria-label="월별 완독 통계"
+        aria-label={`${selectedYear}년 월별 완독: ${data.map((count, i) => `${i + 1}월 ${count}권`).join(', ')}`}
         onMouseLeave={() => setHoveredIndex(null)}
       >
         <line
@@ -138,6 +138,7 @@ function MonthlyCompletionBarChartSVG({
 }
 
 function YearlyCompletionBarChartSVG({
+  label,
   data,
   thisYear,
   yearlyGoal,
@@ -146,6 +147,7 @@ function YearlyCompletionBarChartSVG({
   barStroke = 'var(--ink)',
   priceData,
 }: {
+  label: string;
   data: YearlyEntry[];
   thisYear: number;
   yearlyGoal: number;
@@ -189,7 +191,12 @@ function YearlyCompletionBarChartSVG({
         height="100%"
         preserveAspectRatio="none"
         role="img"
-        aria-label="연도별 완독 통계"
+        aria-label={`${label}: ${data
+          .map((entry) => {
+            const price = priceData?.[entry.year];
+            return `${entry.yearLabel ?? entry.year} ${entry.count}권${price ? ` ${price.toLocaleString()}원` : ''}`;
+          })
+          .join(', ')}`}
         onMouseLeave={() => setHoveredIndex(null)}
       >
         <line
@@ -305,6 +312,7 @@ export function ReadingYearlyChart({
           {availableYears.length > 0 && (
             <select
               className={selectClass}
+              aria-label="월별 완독 연도"
               value={selectedYear}
               onChange={(e) => setSelectedYear(Number(e.target.value))}
             >
@@ -331,7 +339,7 @@ export function ReadingYearlyChart({
         >
           <p className="text-sm font-semibold mb-3">연도별 완독</p>
           <div style={{ width: '100%', height: 110 }}>
-            <YearlyCompletionBarChartSVG data={yearlyData} thisYear={thisYear} yearlyGoal={yearlyGoal} />
+            <YearlyCompletionBarChartSVG label="연도별 완독" data={yearlyData} thisYear={thisYear} yearlyGoal={yearlyGoal} />
           </div>
         </div>
       )}
@@ -344,6 +352,7 @@ export function ReadingYearlyChart({
           <p className="text-sm font-semibold mb-3">연도별 구입</p>
           <div style={{ width: '100%', height: 120 }}>
             <YearlyCompletionBarChartSVG
+              label="연도별 구입"
               data={yearlyPurchaseData}
               thisYear={thisYear}
               yearlyGoal={yearlyGoal}

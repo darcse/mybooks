@@ -83,7 +83,7 @@ export function DashboardTimelessSection() {
               <Link key={book.id} href={`/photobook?view=${book.id}`} className={styles.item}>
                 <div className={styles.coverWrap}>
                   {book.cover_image_url ? (
-                    <img src={book.cover_image_url} alt="표지" className={styles.cover} />
+                    <img src={book.cover_image_url} alt="" className={styles.cover} />
                   ) : (
                     <div className={styles.coverFallback}>
                       <User className="size-12 text-ash" strokeWidth={1.5} aria-hidden />

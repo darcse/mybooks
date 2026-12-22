@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { ArrowLeft, Check, ChevronUp, Pencil, Plus, RefreshCw, Sparkles, X } from 'lucide-react';
 import { toast } from 'sonner';
 import { InlineDeleteConfirm } from '@/components/InlineDeleteConfirm';
+import { useModalDialog } from '@/hooks/useModalDialog';
 import { createClient } from '@/lib/supabase/client';
 import { formatAuthorName, toPlainText } from '@/lib/format';
 import { isImeEnter } from '@/lib/keyboard';
@@ -303,6 +304,11 @@ export function BookHighlightsPageContent({
     setIsCreateModalOpen(false);
     resetCreateForm();
   };
+
+  const { dialogProps: createDialogProps, titleId: createDialogTitleId } = useModalDialog(
+    closeCreateModal,
+    isCreateModalOpen && selectedFilterBook != null
+  );
 
   const commitCreatePendingTags = () => {
     const pendingTags = parseTagsFromInput(createTagInput);
@@ -624,6 +630,7 @@ export function BookHighlightsPageContent({
                   type="button"
                   onClick={() => setSelectedTag('all')}
                   className={`rounded-full px-3 py-1.5 text-xs font-medium transition-colors ${filterTagClass(selectedTag === 'all')}`}
+                  aria-pressed={selectedTag === 'all'}
                 >
                   전체 태그
                 </button>
@@ -633,6 +640,7 @@ export function BookHighlightsPageContent({
                     type="button"
                     onClick={() => setSelectedTag(tag)}
                     className={`rounded-full px-3 py-1.5 text-xs font-medium transition-colors ${filterTagClass(selectedTag === tag)}`}
+                    aria-pressed={selectedTag === tag}
                   >
                     {tag}
                   </button>
@@ -646,6 +654,7 @@ export function BookHighlightsPageContent({
                   type="button"
                   onClick={() => setDateSort('desc')}
                   className={`rounded-full px-3 py-1.5 text-xs font-medium transition-colors ${filterTagClass(dateSort === 'desc')}`}
+                  aria-pressed={dateSort === 'desc'}
                 >
                   최근순
                 </button>
@@ -653,6 +662,7 @@ export function BookHighlightsPageContent({
                   type="button"
                   onClick={() => setDateSort('asc')}
                   className={`rounded-full px-3 py-1.5 text-xs font-medium transition-colors ${filterTagClass(dateSort === 'asc')}`}
+                  aria-pressed={dateSort === 'asc'}
                 >
                   이전순
                 </button>
@@ -683,6 +693,7 @@ export function BookHighlightsPageContent({
                 type="button"
                 onClick={() => setSelectedTag('all')}
                 className={`rounded-full px-3 py-1.5 text-xs font-medium transition-colors ${filterTagClass(selectedTag === 'all')}`}
+                aria-pressed={selectedTag === 'all'}
               >
                 전체 태그
               </button>
@@ -692,6 +703,7 @@ export function BookHighlightsPageContent({
                   type="button"
                   onClick={() => setSelectedTag(tag)}
                   className={`rounded-full px-3 py-1.5 text-xs font-medium transition-colors ${filterTagClass(selectedTag === tag)}`}
+                  aria-pressed={selectedTag === tag}
                 >
                   {tag}
                 </button>
@@ -710,7 +722,7 @@ export function BookHighlightsPageContent({
         <div className="space-y-4">
           {(isBookFiltered || filteredItems.length > 0) && (
             <div className="flex items-center justify-between gap-3">
-              <p className="text-sm font-medium text-body">
+              <p className="text-sm font-medium text-body" role="status">
                 총 <span className="text-ink">{filteredItems.length}</span>개
               </p>
               {isBookFiltered && selectedFilterBook ? (
@@ -832,6 +844,7 @@ export function BookHighlightsPageContent({
                   {editingId === item.id ? (
                     <div className="space-y-3">
                       <textarea
+                        aria-label="하이라이트 내용"
                         value={editingContent}
                         onChange={(event) => setEditingContent(event.target.value)}
                         className="min-h-28 w-full resize-y rounded-md border border-hairline bg-surface px-4 py-3 text-sm text-ink outline-none focus:border-[var(--hairline-strong)]"
@@ -842,6 +855,7 @@ export function BookHighlightsPageContent({
                         onKeyDown={handleTagKeyDown}
                         onBlur={commitPendingTags}
                         placeholder="#인용구 #아이디어 형태로 입력 후 스페이스 또는 엔터"
+                        aria-label="하이라이트 태그"
                         className="h-[42px] w-full rounded-md border border-hairline bg-surface px-3 py-2 text-sm text-ink outline-none focus:border-[var(--hairline-strong)]"
                       />
                       {editingTags.length > 0 ? (
@@ -851,6 +865,7 @@ export function BookHighlightsPageContent({
                               key={`${item.id}-edit-${tag}`}
                               type="button"
                               onClick={() => handleRemoveTag(tag)}
+                              aria-label={`${tag} 태그 삭제`}
                               className="rounded-full border border-hairline bg-surface px-3 py-1 text-xs font-medium text-body hover:text-ink"
                             >
                               {tag} ×
@@ -874,6 +889,7 @@ export function BookHighlightsPageContent({
                               type="button"
                               onClick={() => setSelectedTag(tag)}
                               className={`rounded-full px-3 py-1 text-xs font-medium transition-colors ${filterTagClass(selectedTag === tag)}`}
+                              aria-pressed={selectedTag === tag}
                             >
                               {tag}
                             </button>
@@ -920,7 +936,7 @@ export function BookHighlightsPageContent({
                           </p>
                         </div>
                       ) : explainingId === item.id ? (
-                        <p className="mt-4 text-sm text-mute">AI 해설 생성 중…</p>
+                        <p className="mt-4 text-sm text-mute" role="status">AI 해설 생성 중…</p>
                       ) : null}
                     </>
                   )}
@@ -934,7 +950,7 @@ export function BookHighlightsPageContent({
 
       {isCreateModalOpen && selectedFilterBook ? (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
-          <div className="relative w-full max-w-lg rounded-sm border border-hairline bg-surface p-6">
+          <div {...createDialogProps} className="relative w-full max-w-lg rounded-sm border border-hairline bg-surface p-6">
             <button
               type="button"
               onClick={closeCreateModal}
@@ -944,12 +960,13 @@ export function BookHighlightsPageContent({
             >
               &times;
             </button>
-            <h3 className="mb-1 pr-8 text-lg font-medium text-ink">하이라이트 등록</h3>
+            <h3 id={createDialogTitleId} className="mb-1 pr-8 text-lg font-medium text-ink">하이라이트 등록</h3>
             <p className="mb-5 truncate text-sm text-body">
               <span className="font-serif">{toPlainText(selectedFilterBook.title)}</span>
             </p>
             <div className="space-y-4">
               <textarea
+                aria-label="하이라이트 내용"
                 value={createContent}
                 onChange={(event) => setCreateContent(event.target.value)}
                 placeholder="문장, 메모, 아이디어를 기록해 보세요."
@@ -961,6 +978,7 @@ export function BookHighlightsPageContent({
                 onKeyDown={handleCreateTagKeyDown}
                 onBlur={commitCreatePendingTags}
                 placeholder="#인용구 #아이디어 형태로 입력 후 스페이스 또는 엔터"
+                aria-label="하이라이트 태그"
                 className="h-[42px] w-full rounded-md border border-hairline bg-surface-elevated px-3 py-2 text-sm text-ink outline-none focus:border-[var(--hairline-strong)]"
               />
               {createTags.length > 0 ? (
@@ -970,6 +988,7 @@ export function BookHighlightsPageContent({
                       key={`create-${tag}`}
                       type="button"
                       onClick={() => handleRemoveCreateTag(tag)}
+                      aria-label={`${tag} 태그 삭제`}
                       className="rounded-full border border-hairline bg-surface-elevated px-3 py-1 text-xs font-medium text-body hover:text-ink"
                     >
                       {tag} ×

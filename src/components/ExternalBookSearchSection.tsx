@@ -49,6 +49,7 @@ export function ExternalBookSearchSection({
             onChange={(e) => setQuery(e.target.value)}
             onKeyDown={(e) => e.key === 'Enter' && !isImeEnter(e) && onSearch()}
             placeholder={placeholder}
+            aria-label={placeholder}
             autoFocus
           />
           {query && (
@@ -66,6 +67,7 @@ export function ExternalBookSearchSection({
           type="button"
           className="inline-flex h-[42px] items-center justify-center rounded-full bg-primary px-3 text-on-primary"
           onClick={() => onSearch()}
+          aria-label="검색"
         >
           <Search className="size-4 sm:mr-1" strokeWidth={2} />
           <span className="hidden text-sm font-medium sm:inline">검색</span>
@@ -75,12 +77,22 @@ export function ExternalBookSearchSection({
             type="button"
             className="inline-flex h-[42px] items-center justify-center rounded-md border border-hairline bg-surface-elevated px-3 text-sm font-medium text-body hover:text-ink"
             onClick={onManualRegister}
+            aria-label="직접 등록하기"
           >
             <span className="text-lg leading-none sm:mr-1">＋</span>
             <span className="hidden sm:inline">직접 등록하기</span>
           </button>
         )}
       </div>
+      <p className="sr-only" role="status">
+        {isSearching
+          ? '검색 중'
+          : hasSearched
+            ? items.length > 0
+              ? `검색 결과 ${items.length}건 표시`
+              : '검색 결과가 없습니다.'
+            : ''}
+      </p>
       {isSearching && (
         <div className="mb-4 flex items-center gap-2 text-sm text-mute">
           <span className="inline-block h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" aria-hidden />
@@ -147,6 +159,7 @@ export function ExternalBookSearchSection({
                     type="button"
                     className="whitespace-nowrap rounded-full bg-primary px-4 py-2 text-sm font-medium text-on-primary"
                     onClick={() => onSelectItem(item)}
+                    aria-label={`${toPlainText(String(item.title ?? ''))} 등록`}
                   >
                     등록
                   </button>

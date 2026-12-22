@@ -525,7 +525,7 @@ export function PhotobookLibraryContent() {
       )}
 
       {isLoading ? (
-        <div className="py-20 text-center text-mute">로딩 중...</div>
+        <div className="py-20 text-center text-mute" role="status">로딩 중...</div>
       ) : (
         <PhotobookList
             paginatedLibrary={paginatedLibrary}

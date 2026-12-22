@@ -9,6 +9,7 @@ import { InlineDeleteConfirm } from '@/components/InlineDeleteConfirm';
 import { formatAuthorName, toPlainText } from '@/lib/format';
 import { toKstDate } from '@/lib/date';
 import { isImeEnter } from '@/lib/keyboard';
+import { useModalDialog } from '@/hooks/useModalDialog';
 import {
   createBookHighlight,
   deleteBookHighlight,
@@ -344,6 +345,8 @@ export function BookDetailModal({
     }
   };
 
+  const { dialogProps, titleId } = useModalDialog(onClose);
+
   useEffect(() => {
     document.body.style.overflow = 'hidden';
     return () => {
@@ -387,17 +390,21 @@ export function BookDetailModal({
   }, [viewingBook.id, isAuthenticated]);
 
   const hasHighlights = highlights.length > 0;
+  const canChangeStatus =
+    isAuthenticated === true &&
+    (viewingBook.status === '읽기 전' || viewingBook.status === '읽는 중');
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
-      <div className="relative max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-sm border border-hairline bg-surface p-8">
+      <div {...dialogProps} className="relative max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-sm border border-hairline bg-surface p-8">
         <button
           type="button"
           onClick={onClose}
           className="absolute right-5 top-4 text-2xl font-medium text-mute hover:text-ink"
+          aria-label="닫기"
         >
           &times;
         </button>
-        <h2 className="mb-4 pr-8 font-serif text-xl font-medium text-ink">
+        <h2 id={titleId} className="mb-4 pr-8 font-serif text-xl font-medium text-ink">
           {toPlainText(viewingBook.title)}
         </h2>
         <div className="mb-6 flex flex-col gap-6 border-b border-hairline pb-6 sm:flex-row">
@@ -508,15 +515,13 @@ export function BookDetailModal({
               </p>
               <p
                 className={
-                  isAuthenticated &&
-                  (viewingBook.status === '읽기 전' || viewingBook.status === '읽는 중')
-                    ? 'col-span-2 flex flex-wrap items-center gap-x-3 gap-y-2'
-                    : undefined
+                  canChangeStatus ? 'col-span-2 flex flex-wrap items-center gap-x-3 gap-y-2' : undefined
                 }
+                role={canChangeStatus ? 'radiogroup' : undefined}
+                aria-label={canChangeStatus ? '상태' : undefined}
               >
                 <strong className="text-ink">상태:</strong>{' '}
-                {isAuthenticated &&
-                (viewingBook.status === '읽기 전' || viewingBook.status === '읽는 중') ? (
+                {canChangeStatus ? (
                   <>
                     {(['읽기 전', '읽는 중', '완독'] as const).map((status) => (
                       <label
@@ -576,7 +581,13 @@ export function BookDetailModal({
               </p>
               <p>
                 <strong className="text-ink">별점:</strong>{' '}
-                {viewingBook.rank > 0 ? '⭐'.repeat(viewingBook.rank) : '미평가'}
+                {viewingBook.rank > 0 ? (
+                  <span role="img" aria-label={`${viewingBook.rank}점`}>
+                    {'⭐'.repeat(viewingBook.rank)}
+                  </span>
+                ) : (
+                  '미평가'
+                )}
               </p>
               <p className="flex flex-wrap items-center gap-1">
                 <strong className="text-ink">독서 진행:</strong>
@@ -672,6 +683,7 @@ export function BookDetailModal({
                   </div>
                   <div className="space-y-4">
                     <textarea
+                      aria-label="하이라이트 내용"
                       value={highlightContent}
                       onChange={(event) => setHighlightContent(event.target.value)}
                       placeholder="문장, 메모, 아이디어를 기록해 보세요."
@@ -684,6 +696,7 @@ export function BookDetailModal({
                         onKeyDown={handleTagKeyDown}
                         onBlur={commitPendingTags}
                         placeholder="#인용구 #아이디어 형태로 입력 후 스페이스 또는 엔터"
+                        aria-label="하이라이트 태그"
                         className={inputClass}
                       />
                       {highlightTags.length > 0 ? (
@@ -693,6 +706,7 @@ export function BookDetailModal({
                               key={tag}
                               type="button"
                               onClick={() => handleRemoveTag(tag)}
+                              aria-label={`${tag} 태그 삭제`}
                               className="rounded-full border border-hairline bg-surface px-3 py-1 text-xs font-medium text-body hover:text-ink"
                             >
                               {tag} ×
@@ -728,6 +742,7 @@ export function BookDetailModal({
                           {inlineEditingId === highlight.id ? (
                             <div className="min-w-0 flex-1 space-y-3">
                               <textarea
+                                aria-label="하이라이트 내용"
                                 value={inlineEditingContent}
                                 onChange={(event) => setInlineEditingContent(event.target.value)}
                                 className={`${textareaClass} min-h-28`}
@@ -738,6 +753,7 @@ export function BookDetailModal({
                                 onKeyDown={handleInlineTagKeyDown}
                                 onBlur={commitInlinePendingTags}
                                 placeholder="#인용구 #아이디어 형태로 입력 후 스페이스 또는 엔터"
+                                aria-label="하이라이트 태그"
                                 className={inputClass}
                               />
                               {inlineEditingTags.length > 0 ? (
@@ -747,6 +763,7 @@ export function BookDetailModal({
                                       key={`${highlight.id}-edit-${tag}`}
                                       type="button"
                                       onClick={() => handleRemoveInlineTag(tag)}
+                                      aria-label={`${tag} 태그 삭제`}
                                       className="rounded-full border border-hairline bg-surface px-3 py-1 text-xs font-medium text-body hover:text-ink"
                                     >
                                       {tag} ×

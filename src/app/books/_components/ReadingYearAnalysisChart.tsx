@@ -34,6 +34,7 @@ export function ReadingYearAnalysisHeader({
       </p>
       <select
         className={`${selectClass} shrink-0`}
+        aria-label="완독 목록 연도"
         value={stats3Year}
         onChange={(e) => setStats3Year(Number(e.target.value))}
       >
@@ -82,8 +83,8 @@ export function ReadingYearAnalysisChart({
                     )}
                     <div className="flex-1 min-w-0">
                       <p className="font-serif text-sm font-medium truncate">{book.title}</p>
-                      <p className="text-xs opacity-50 truncate">{book.author ?? ''}</p>
-                      <p className="text-xs opacity-60 truncate mt-0.5">{book.category}</p>
+                      <p className="text-xs text-mute truncate">{book.author ?? ''}</p>
+                      <p className="text-xs text-mute truncate mt-0.5">{book.category}</p>
                     </div>
                   </button>
                 ))}

@@ -88,13 +88,13 @@ export function ReadingStatsComment({
         style={{ color: 'var(--ink)' }}
       >
         {stats3FinishedForYear.length === 0 ? (
-          <span className="opacity-60">해당 연도에 완독한 도서가 없습니다.</span>
+          <span className="text-mute">해당 연도에 완독한 도서가 없습니다.</span>
         ) : loading ? (
-          <span className="opacity-50">불러오는 중…</span>
+          <span className="text-mute" role="status">불러오는 중…</span>
         ) : comment ? (
           comment
         ) : (
-          <span className="opacity-60">
+          <span className="text-mute">
             {isAuthenticated ? '분석 코멘트가 없습니다. 새로고침으로 생성할 수 있습니다.' : '로그인 시 분석 코멘트를 확인할 수 있습니다.'}
           </span>
         )}

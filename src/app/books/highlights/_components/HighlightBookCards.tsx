@@ -94,6 +94,7 @@ export function HighlightBookCards({ books }: HighlightBookCardsProps) {
             <div className="flex flex-wrap gap-2">
               <select
                 className="h-[42px] min-w-[140px] flex-1 rounded-md border border-hairline bg-surface px-3 py-2 text-sm text-ink outline-none focus:border-[var(--hairline-strong)] sm:flex-none sm:min-w-[160px]"
+                aria-label="카테고리 필터"
                 value={categoryFilter}
                 onChange={(e) => setCategoryFilter(e.target.value)}
               >
@@ -106,6 +107,7 @@ export function HighlightBookCards({ books }: HighlightBookCardsProps) {
               </select>
               <select
                 className="h-[42px] min-w-[140px] flex-1 rounded-md border border-hairline bg-surface px-3 py-2 text-sm text-ink outline-none focus:border-[var(--hairline-strong)] sm:flex-none sm:min-w-[160px]"
+                aria-label="상태 필터"
                 value={statusFilter}
                 onChange={(e) => setStatusFilter(e.target.value)}
               >
@@ -120,7 +122,7 @@ export function HighlightBookCards({ books }: HighlightBookCardsProps) {
         </div>
       </div>
 
-      <p className="text-sm font-medium text-body">
+      <p className="text-sm font-medium text-body" role="status">
         총 <span className="text-ink">{filteredBooks.length}</span>권
       </p>
 
@@ -159,6 +161,7 @@ export function HighlightBookCards({ books }: HighlightBookCardsProps) {
                     {toPlainText(book.title)}
                   </p>
                   <span className="shrink-0 rounded-full border border-hairline bg-surface-elevated px-2 py-0.5 text-xs font-medium text-body tabular-nums">
+                    <span className="sr-only">하이라이트 수 </span>
                     {book.highlightCount}
                   </span>
                 </div>

@@ -1,8 +1,9 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, useId } from 'react';
 import { SavingLabel } from '@/components/AsyncMutationUi';
 import { InlineDeleteConfirm } from '@/components/InlineDeleteConfirm';
+import { useModalDialog } from '@/hooks/useModalDialog';
 import { categoryOptions } from '../constants';
 import type { SelectedComic } from '../types';
 
@@ -59,6 +60,9 @@ export function ComicsForm({
 }: ComicsFormProps) {
   const isEditing = 'id' in selectedComic && !!selectedComic.id;
 
+  const formId = useId();
+  const { dialogProps, titleId } = useModalDialog(onClose);
+
   useEffect(() => {
     document.body.style.overflow = 'hidden';
     return () => {
@@ -80,8 +84,9 @@ export function ComicsForm({
     if (field === 'cover_image_url') return null;
     return (
       <div className={label === '만화 제목' ? 'col-span-2' : ''}>
-        <label className="mb-1 block text-sm font-medium text-mute">{label}</label>
+        <label htmlFor={`${formId}-${field}`} className="mb-1 block text-sm font-medium text-mute">{label}</label>
         <input
+          id={`${formId}-${field}`}
           type={type}
           className={`${inputClass} ${isReadOnly ? readonlyClass : ''}`}
           value={typeof formData[field] === 'boolean' ? '' : (formData[field] ?? '')}
@@ -97,15 +102,16 @@ export function ComicsForm({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
-      <div className="relative max-h-[90vh] w-full max-w-4xl overflow-y-auto rounded-sm border border-hairline bg-surface p-8">
+      <div {...dialogProps} className="relative max-h-[90vh] w-full max-w-4xl overflow-y-auto rounded-sm border border-hairline bg-surface p-8">
         <div className="mb-6 flex items-center justify-between border-b border-hairline pb-4">
-          <h2 className="font-serif text-xl font-medium text-ink">
+          <h2 id={titleId} className="font-serif text-xl font-medium text-ink">
             {isEditing ? '만화책 정보 수정' : '신규 만화책 등록'}
           </h2>
           <button
             type="button"
             className="text-2xl font-medium text-mute hover:text-ink"
             onClick={onClose}
+            aria-label="닫기"
           >
             &times;
           </button>
@@ -118,8 +124,9 @@ export function ComicsForm({
           {renderInput('ISBN', 'isbn', 'isbn')}
           {renderInput('판매가', 'price', 'price', 'number')}
           <div className="col-span-2">
-            <label className="mb-1 block text-sm font-medium text-mute">도서 링크</label>
+            <label htmlFor={`${formId}-link`} className="mb-1 block text-sm font-medium text-mute">도서 링크</label>
             <input
+              id={`${formId}-link`}
               type="url"
               className={inputClass}
               placeholder="https://..."
@@ -128,9 +135,10 @@ export function ComicsForm({
             />
           </div>
           <div className="col-span-2">
-            <label className="mb-1 block text-sm font-medium text-mute">표지 이미지</label>
+            <label htmlFor={`${formId}-cover_image_url`} className="mb-1 block text-sm font-medium text-mute">표지 이미지</label>
             <div className="flex flex-col gap-2 sm:flex-row">
               <input
+                id={`${formId}-cover_image_url`}
                 type="text"
                 placeholder="이미지 URL"
                 className={`${inputClass} flex-1 ${coverReadOnly ? readonlyClass : ''}`}
@@ -142,6 +150,7 @@ export function ComicsForm({
                 <input
                   type="file"
                   accept="image/*"
+                  aria-label="표지 이미지 파일 선택"
                   onChange={onImageUpload}
                   className="w-full rounded-md border border-hairline bg-surface-elevated p-2 text-sm text-body file:mr-2 file:rounded-md file:border-0 file:bg-surface-card file:px-3 file:py-1 file:text-sm file:font-medium file:text-ink sm:w-64"
                 />
@@ -149,8 +158,9 @@ export function ComicsForm({
             </div>
           </div>
           <div>
-            <label className="mb-1 block text-sm font-medium text-mute">카테고리</label>
+            <label htmlFor={`${formId}-category`} className="mb-1 block text-sm font-medium text-mute">카테고리</label>
             <select
+              id={`${formId}-category`}
               className={inputClass}
               value={formData.category}
               onChange={(e) => setFormData({ ...formData, category: e.target.value })}
@@ -163,8 +173,9 @@ export function ComicsForm({
             </select>
           </div>
           <div>
-            <label className="mb-1 block text-sm font-medium text-mute">형태</label>
+            <label htmlFor={`${formId}-format`} className="mb-1 block text-sm font-medium text-mute">형태</label>
             <select
+              id={`${formId}-format`}
               className={inputClass}
               value={formData.format}
               onChange={(e) => setFormData({ ...formData, format: e.target.value })}
@@ -174,8 +185,9 @@ export function ComicsForm({
             </select>
           </div>
           <div className="col-span-2">
-            <label className="mb-1 block text-sm font-medium text-mute">시리즈</label>
+            <label htmlFor={`${formId}-status`} className="mb-1 block text-sm font-medium text-mute">시리즈</label>
             <input
+              id={`${formId}-status`}
               type="text"
               className={inputClass}
               placeholder="예: 원피스, 진격의 거인"
@@ -196,8 +208,9 @@ export function ComicsForm({
             </label>
           </div>
           <div className="col-span-2">
-            <label className="mb-1 block text-sm font-medium text-mute">책 소개</label>
+            <label htmlFor={`${formId}-description`} className="mb-1 block text-sm font-medium text-mute">책 소개</label>
             <textarea
+              id={`${formId}-description`}
               className={textareaClass}
               rows={3}
               value={formData.description}
@@ -206,8 +219,9 @@ export function ComicsForm({
             />
           </div>
           <div className="col-span-2">
-            <label className="mb-1 block text-sm font-medium text-mute">메모</label>
+            <label htmlFor={`${formId}-memo`} className="mb-1 block text-sm font-medium text-mute">메모</label>
             <textarea
+              id={`${formId}-memo`}
               className={textareaClass}
               rows={3}
               value={formData.memo}

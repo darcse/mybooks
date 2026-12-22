@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect } from 'react';
+import { useModalDialog } from '@/hooks/useModalDialog';
 
 export type BookRecommendPayload = {
   owned: {
@@ -28,6 +29,8 @@ export function BookRecommendModal({
   data,
   emptyMessage = null,
 }: BookRecommendModalProps) {
+  const { dialogProps, titleId } = useModalDialog(onClose, open);
+
   useEffect(() => {
     if (!open) return;
     const prev = document.body.style.overflow;
@@ -41,15 +44,16 @@ export function BookRecommendModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
-      <div className="relative flex max-h-[90vh] w-full max-w-lg flex-col gap-5 overflow-y-auto rounded-sm border border-hairline bg-surface p-6">
+      <div {...dialogProps} className="relative flex max-h-[90vh] w-full max-w-lg flex-col gap-5 overflow-y-auto rounded-sm border border-hairline bg-surface p-6">
         <button
           type="button"
           onClick={onClose}
           className="absolute right-5 top-4 text-2xl font-medium text-mute hover:text-ink"
+          aria-label="닫기"
         >
           &times;
         </button>
-        <h2 className="pr-8 font-serif text-xl font-medium text-ink">다음에 읽을 책 추천</h2>
+        <h2 id={titleId} className="pr-8 font-serif text-xl font-medium text-ink">다음에 읽을 책 추천</h2>
 
         {loading ? (
           <div className="flex flex-col items-center justify-center gap-3 py-16">

@@ -49,6 +49,15 @@ export function Navigation() {
     };
   }, [mobileMenuOpen]);
 
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setMobileMenuOpen(false);
+    };
+    document.addEventListener('keydown', handleKeyDown);
+    return () => document.removeEventListener('keydown', handleKeyDown);
+  }, [mobileMenuOpen]);
+
   const handleSignOut = useCallback(async () => {
     const supabase = createClient();
     await supabase.auth.signOut();
@@ -102,7 +111,7 @@ export function Navigation() {
   );
 
   return (
-    <nav className="sticky top-0 z-50 border-b border-hairline bg-canvas">
+    <nav aria-label="주 메뉴" className="sticky top-0 z-50 border-b border-hairline bg-canvas">
       <div className="relative mx-auto max-w-[1240px] px-4 sm:px-6">
         <div className="flex h-14 items-center justify-between gap-3">
           <Link
@@ -121,6 +130,7 @@ export function Navigation() {
                       key={item.name}
                       href={item.path}
                       className={`whitespace-nowrap ${navLinkClass(isActive(item.path), 'desktop')}`}
+                      aria-current={isActive(item.path) ? 'page' : undefined}
                     >
                       {item.name}
                     </Link>
@@ -168,6 +178,7 @@ export function Navigation() {
                     key={item.name}
                     href={item.path}
                     className={navLinkClass(isActive(item.path), 'mobile')}
+                    aria-current={isActive(item.path) ? 'page' : undefined}
                     onClick={() => setMobileMenuOpen(false)}
                   >
                     {item.name}

@@ -4,6 +4,7 @@ import { useEffect } from 'react';
 import { BookOpen, Bookmark, FileText, Pencil } from 'lucide-react';
 import { InlineDeleteConfirm } from '@/components/InlineDeleteConfirm';
 import { formatComicAuthorName, toPlainText } from '@/lib/format';
+import { useModalDialog } from '@/hooks/useModalDialog';
 import type { Comic } from '../types';
 
 interface ComicsDetailModalProps {
@@ -23,6 +24,8 @@ export function ComicsDetailModal({
   isAuthenticated,
   isDeleting = false,
 }: ComicsDetailModalProps) {
+  const { dialogProps, titleId } = useModalDialog(onClose);
+
   useEffect(() => {
     document.body.style.overflow = 'hidden';
     return () => {
@@ -32,15 +35,16 @@ export function ComicsDetailModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
-      <div className="relative max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-sm border border-hairline bg-surface p-8">
+      <div {...dialogProps} className="relative max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-sm border border-hairline bg-surface p-8">
         <button
           type="button"
           onClick={onClose}
           className="absolute right-5 top-4 text-2xl font-medium text-mute hover:text-ink"
+          aria-label="닫기"
         >
           &times;
         </button>
-        <h2 className="mb-4 pr-8 text-xl font-medium text-ink">
+        <h2 id={titleId} className="mb-4 pr-8 text-xl font-medium text-ink">
           {toPlainText(viewingComic.title)}
         </h2>
         <div className="mb-6 flex flex-col gap-6 border-b border-hairline pb-6 sm:flex-row">
@@ -110,7 +114,13 @@ export function ComicsDetailModal({
           ) : null}
           <p>
             <strong className="text-ink">별점:</strong>{' '}
-            {viewingComic.rank > 0 ? '⭐'.repeat(viewingComic.rank) : '미평가'}
+            {viewingComic.rank > 0 ? (
+              <span role="img" aria-label={`${viewingComic.rank}점`}>
+                {'⭐'.repeat(viewingComic.rank)}
+              </span>
+            ) : (
+              '미평가'
+            )}
           </p>
           <p>
             <strong className="text-ink">독서 진행:</strong> {viewingComic.current_page} /{' '}

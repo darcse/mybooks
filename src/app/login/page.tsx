@@ -82,7 +82,7 @@ export default function LoginPage() {
           </div>
         </div>
         {error && (
-          <p className="rounded-md border border-[var(--hairline-strong)] px-3 py-2 text-sm text-body">
+          <p role="alert" className="rounded-md border border-[var(--hairline-strong)] px-3 py-2 text-sm text-body">
             {error}
           </p>
         )}

@@ -458,7 +458,7 @@ export function ComicsLibraryContent() {
       )}
 
       {isLoading ? (
-        <div className="py-20 text-center text-mute">로딩 중...</div>
+        <div className="py-20 text-center text-mute" role="status">로딩 중...</div>
       ) : (
         <ComicsList
           paginatedLibrary={paginatedLibrary}

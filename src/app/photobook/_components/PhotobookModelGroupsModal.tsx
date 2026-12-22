@@ -2,6 +2,7 @@
 
 import { useEffect } from 'react';
 import { User } from 'lucide-react';
+import { useModalDialog } from '@/hooks/useModalDialog';
 import type { PhotobookModelGroup } from '../types';
 
 interface PhotobookModelGroupsModalProps {
@@ -15,6 +16,8 @@ export function PhotobookModelGroupsModal({
   onClose,
   onSelectModel,
 }: PhotobookModelGroupsModalProps) {
+  const { dialogProps, titleId } = useModalDialog(onClose);
+
   useEffect(() => {
     document.body.style.overflow = 'hidden';
     return () => {
@@ -24,15 +27,16 @@ export function PhotobookModelGroupsModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
-      <div className="relative max-h-[90vh] w-full max-w-4xl overflow-y-auto rounded-sm border border-hairline bg-surface p-8">
+      <div {...dialogProps} className="relative max-h-[90vh] w-full max-w-4xl overflow-y-auto rounded-sm border border-hairline bg-surface p-8">
         <button
           type="button"
           onClick={onClose}
           className="absolute right-5 top-4 text-2xl font-medium text-mute hover:text-ink"
+          aria-label="닫기"
         >
           &times;
         </button>
-        <h2 className="mb-6 pr-8 font-serif text-xl font-medium text-ink">
+        <h2 id={titleId} className="mb-6 pr-8 font-serif text-xl font-medium text-ink">
           모델 ({groups.length}명)
         </h2>
         {groups.length === 0 ? (

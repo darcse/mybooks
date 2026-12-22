@@ -79,6 +79,7 @@ export function ComicsList({
               <input
                 className="h-[38px] w-full rounded-md border border-hairline bg-surface-elevated px-3 py-2 pr-8 text-sm text-ink outline-none focus:border-[var(--hairline-strong)]"
                 placeholder="제목, 저자 검색..."
+                aria-label="제목, 저자 검색"
                 value={listSearchQuery}
                 onChange={(e) => setListSearchQuery(e.target.value)}
               />
@@ -97,6 +98,7 @@ export function ComicsList({
               type="button"
               className="inline-flex h-[34px] shrink-0 items-center gap-2 rounded-md border border-hairline bg-surface-elevated px-4 text-[13px] font-medium text-body hover:text-ink"
               onClick={() => setFiltersOpen((o) => !o)}
+              aria-expanded={filtersOpen}
             >
               <span>필터</span>
               {hasActiveFilters && (
@@ -121,6 +123,7 @@ export function ComicsList({
                     className="group inline-flex h-[34px] items-center gap-1.5 rounded-md border border-hairline bg-surface px-3 text-[13px] font-medium text-body hover:text-ink"
                   >
                     <span className="max-w-[120px] truncate">{f.label}</span>
+                    <span className="sr-only">필터 해제</span>
                     <X className="size-3 opacity-45 group-hover:opacity-80" strokeWidth={2} />
                   </button>
                 ))}
@@ -133,6 +136,7 @@ export function ComicsList({
         <div className="mb-4 flex w-full flex-wrap justify-end gap-2">
           <select
             className="h-[38px] rounded-md border border-hairline bg-surface-elevated px-3 py-2 text-sm text-ink"
+            aria-label="카테고리 필터"
             value={listCategoryFilter}
             onChange={(e) => setListCategoryFilter(e.target.value)}
           >
@@ -145,6 +149,7 @@ export function ComicsList({
           </select>
           <select
             className="h-[38px] rounded-md border border-hairline bg-surface-elevated px-3 py-2 text-sm text-ink"
+            aria-label="상태 필터"
             value={listStatusFilter}
             onChange={(e) => setListStatusFilter(e.target.value)}
           >
@@ -157,6 +162,7 @@ export function ComicsList({
           </select>
           <select
             className="h-[38px] rounded-md border border-hairline bg-surface-elevated px-3 py-2 text-sm text-ink"
+            aria-label="정렬 순서"
             value={listSortOrder}
             onChange={(e) => setListSortOrder(e.target.value)}
           >
@@ -166,7 +172,7 @@ export function ComicsList({
           </select>
         </div>
       )}
-      <p className="mb-3 text-sm font-medium text-body">
+      <p className="mb-3 text-sm font-medium text-body" role="status">
         총 <span className="text-ink">{totalFilteredCount}</span>권
       </p>
       {totalFilteredCount === 0 ? (
@@ -192,7 +198,7 @@ export function ComicsList({
                   ) : comic.cover_image_url ? (
                     <img
                       src={comic.cover_image_url}
-                      alt="표지"
+                      alt=""
                       className="h-28 w-20 shrink-0 rounded-sm border border-hairline object-cover"
                     />
                   ) : (
@@ -201,8 +207,10 @@ export function ComicsList({
                     </div>
                   )}
                   <div className="min-w-0 flex-1 overflow-hidden pt-1">
-                    <h3 className="truncate text-sm font-medium text-ink">
-                      {toPlainText(comic.title)}
+                    <h3 className="text-sm font-medium text-ink">
+                      <button type="button" className="block w-full truncate cursor-pointer text-left focus-visible:-outline-offset-2!">
+                        {toPlainText(comic.title)}
+                      </button>
                     </h3>
                     {authorLabel ? (
                       <button
@@ -249,7 +257,11 @@ export function ComicsList({
                       <p className="mt-1.5 text-xs text-mute">{comic.publish_date}</p>
                     )}
                     {comic.rank > 0 && (
-                      <p className="mt-1.5 text-xs text-body">{'⭐'.repeat(comic.rank)}</p>
+                      <p className="mt-1.5 text-xs text-body">
+                        <span role="img" aria-label={`별점 ${comic.rank}점`}>
+                          {'⭐'.repeat(comic.rank)}
+                        </span>
+                      </p>
                     )}
                   </div>
                 </div>

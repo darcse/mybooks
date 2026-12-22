@@ -27,11 +27,11 @@ export function ReadingCategoryChart({
             const percent = totalBooks > 0 ? Math.round((purchased / totalBooks) * 100) : 0;
             return (
               <div key={category} className="flex items-center gap-3">
-                <span className="text-xs opacity-60 w-28 shrink-0 truncate">{category}</span>
+                <span className="text-xs text-mute w-28 shrink-0 truncate">{category}</span>
                 <div className="flex-1 h-2 rounded-full overflow-hidden" style={{ background: 'var(--surface-elevated)' }}>
                   <div className="h-full rounded-full transition-all duration-500" style={{ width: `${ratio}%`, background: 'var(--accent-blue)' }} />
                 </div>
-                <span className="text-xs opacity-60 shrink-0 w-20 text-right">{purchased}건 ({percent}%)</span>
+                <span className="text-xs text-mute shrink-0 w-20 text-right">{purchased}건 ({percent}%)</span>
               </div>
             );
           })}
@@ -46,11 +46,11 @@ export function ReadingCategoryChart({
             const ratio = maxRate > 0 ? (rate / maxRate) * 100 : 0;
             return (
               <div key={category} className="flex items-center gap-3">
-                <span className="text-xs opacity-60 w-28 shrink-0 truncate">{category}</span>
+                <span className="text-xs text-mute w-28 shrink-0 truncate">{category}</span>
                 <div className="flex-1 h-2 rounded-full overflow-hidden" style={{ background: 'var(--surface-elevated)' }}>
                   <div className="h-full rounded-full transition-all duration-500" style={{ width: `${ratio}%`, background: 'var(--accent-green)' }} />
                 </div>
-                <span className="text-xs opacity-60 shrink-0 w-20 text-right">{finished}권 ({rate}%)</span>
+                <span className="text-xs text-mute shrink-0 w-20 text-right">{finished}권 ({rate}%)</span>
               </div>
             );
           })}
