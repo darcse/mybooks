@@ -79,6 +79,8 @@ export function BookDetailModal({
   const [statusChoice, setStatusChoice] = useState(viewingBook.status);
   const [confirmingFinish, setConfirmingFinish] = useState(false);
   const [isSavingStatus, setIsSavingStatus] = useState(false);
+  const [editRequestId, setEditRequestId] = useState<number | null>(null);
+  const editRequested = editRequestId === viewingBook.id;
   const currentPageSaveRef = useRef<Promise<void> | null>(null);
 
   const sortedHighlights = useMemo(
@@ -330,6 +332,13 @@ export function BookDetailModal({
     }
   };
 
+  // 저장 중에 열면 폼이 이전 값으로 채워지므로 저장이 끝난 뒤의 onEdit으로 연다
+  useEffect(() => {
+    if (!editRequested || isSavingCurrentPage || isSavingStatus) return;
+    setEditRequestId(null);
+    onEdit();
+  }, [editRequested, isSavingCurrentPage, isSavingStatus, onEdit]);
+
   const { dialogProps, titleId } = useModalDialog(onClose);
 
   useEffect(() => {
@@ -394,8 +403,9 @@ export function BookDetailModal({
               <>
                 <button
                   type="button"
-                  onClick={onEdit}
+                  onClick={() => setEditRequestId(viewingBook.id)}
                   disabled={isDeleting}
+                  aria-busy={editRequested}
                   className={styles.iconBtn}
                   aria-label="정보 수정"
                   title="수정"
@@ -408,6 +418,7 @@ export function BookDetailModal({
                     message={'정말 이 도서를 라이브러리에서 삭제하시겠습니까?\n삭제 후에는 복구할 수 없습니다.'}
                     onConfirm={onDelete}
                     isBusy={isDeleting}
+                    disabled={editRequested}
                     ariaLabel="삭제"
                   />
                 )}

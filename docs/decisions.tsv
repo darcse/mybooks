@@ -22,3 +22,4 @@ D-020	2026-12-23	마지막 페이지가 없어져 앞 페이지를 보여준 뒤
 D-021	2026-12-23	비로그인으로 연 ?edit= 탭이 나중에 로그인 상태가 돼도 수정 폼을 자동으로 열지 않는다. view 링크 처리와 같고, 안내가 끝난 뒤 폼이 갑자기 열리는 것을 막는다. 새로고침하면 열린다	codex 검수 T-026	거절	src/app/books/_components/BooksLibraryContent.tsx
 D-022	2026-12-23	상세에서 쪽수 저장 중 수정을 여는 경쟁과 첫 조회 중 하이라이트 저장 경쟁은 이전부터 있던 버그라 T-027에서 고치지 않고 BUG-017·BUG-018로 넘긴다	codex 검수 T-027	보류	src/app/books/_components/BookDetailModal.tsx
 D-023	2026-12-23	월별 아카이브에서 두 책을 빠르게 눌러 상세의 책이 바뀔 때 이전 책의 하이라이트 수가 잠깐 보일 수 있는 점은 그대로 둔다. 이펙트가 바로 초기화하고 데이터에 영향이 없다	codex 검수 T-027	거절	src/app/books/_components/BookDetailModal.tsx
+D-024	2026-12-23	쪽수·상태 저장 응답이 오기 전에 상세를 닫고 같은 책을 다시 열어 바로 수정하면 이전 값으로 폼이 열리는 틈은 남겨 둔다. 응답 전 짧은 시간에 세 동작을 해야 생기고, 막으려면 저장 상태를 여는 화면들로 올려야 한다	codex 검수 T-028	보류	src/app/books/_components/BookDetailModal.tsx

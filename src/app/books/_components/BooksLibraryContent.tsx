@@ -626,7 +626,7 @@ export function BooksLibraryContent() {
           isAuthenticated={isAuthenticated}
           isDeleting={isDeleting}
           onBookUpdated={(updatedBook) => {
-            setViewingBook(updatedBook);
+            setViewingBook((prev) => (prev?.id === updatedBook.id ? updatedBook : prev));
             setLibrary((prev) =>
               prev.map((book) => (book.id === updatedBook.id ? updatedBook : book))
             );
