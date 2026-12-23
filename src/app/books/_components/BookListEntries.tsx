@@ -3,7 +3,7 @@
 import type { ReactNode } from 'react';
 import { formatAuthorName, toPlainText } from '@/lib/format';
 import type { Book } from '../types';
-import { getOwnershipStatus } from '../utils';
+import { getOwnershipStatus, getReadingPercent } from '../utils';
 import { BookCover } from './BookCover';
 import styles from './BookList.module.css';
 
@@ -24,12 +24,6 @@ interface BookEntriesProps extends BookEntryHandlers {
 interface BookEntryProps extends BookEntryHandlers {
   book: Book;
   locked: boolean;
-}
-
-function readingPercent(book: Book): number | null {
-  if (book.status !== '읽는 중' || !(book.total_pages > 0)) return null;
-  const percent = Math.floor(((Number(book.current_page) || 0) / book.total_pages) * 100);
-  return Math.min(100, Math.max(0, percent));
 }
 
 function FilterButton({
@@ -57,7 +51,7 @@ function FilterButton({
 
 function StatusButton({ book, onStatus }: { book: Book; onStatus: (status: string) => void }) {
   if (!book.status) return null;
-  const percent = readingPercent(book);
+  const percent = book.status === '읽는 중' ? getReadingPercent(book) : null;
   const tone =
     book.status === '읽는 중' ? styles.dotReading : book.status === '완독' ? styles.dotDone : '';
   return (

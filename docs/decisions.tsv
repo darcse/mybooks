@@ -20,3 +20,5 @@ D-018	2026-12-23	?edit= 링크의 비로그인 폼 노출과 마지막 페이지
 D-019	2026-12-23	목록 조회 오류에서 다시 시도를 누른 뒤 키보드 초점이 사라지는 문제는 조회 오류 때만 생기고 영향이 작아 미룬다	codex 검수 T-025	보류	src/app/books/_components/BookList.tsx
 D-020	2026-12-23	마지막 페이지가 없어져 앞 페이지를 보여준 뒤 책 상태를 되돌리면 원래 페이지로 돌아가는 동작은 그대로 둔다. 되돌리기 전에 보던 자리로 가는 것이라 페이지 상태까지 바꾸지 않는다	codex 검수 T-026	거절	src/app/books/_components/BooksLibraryContent.tsx
 D-021	2026-12-23	비로그인으로 연 ?edit= 탭이 나중에 로그인 상태가 돼도 수정 폼을 자동으로 열지 않는다. view 링크 처리와 같고, 안내가 끝난 뒤 폼이 갑자기 열리는 것을 막는다. 새로고침하면 열린다	codex 검수 T-026	거절	src/app/books/_components/BooksLibraryContent.tsx
+D-022	2026-12-23	상세에서 쪽수 저장 중 수정을 여는 경쟁과 첫 조회 중 하이라이트 저장 경쟁은 이전부터 있던 버그라 T-027에서 고치지 않고 BUG-017·BUG-018로 넘긴다	codex 검수 T-027	보류	src/app/books/_components/BookDetailModal.tsx
+D-023	2026-12-23	월별 아카이브에서 두 책을 빠르게 눌러 상세의 책이 바뀔 때 이전 책의 하이라이트 수가 잠깐 보일 수 있는 점은 그대로 둔다. 이펙트가 바로 초기화하고 데이터에 영향이 없다	codex 검수 T-027	거절	src/app/books/_components/BookDetailModal.tsx

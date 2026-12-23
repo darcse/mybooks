@@ -1,27 +1,38 @@
 {
-  "id": "T-026",
-  "reason": "bug",
-  "origin": "codex 검수 T-025(D-018), JW 승인(2026-12-23)",
+  "id": "T-027",
+  "reason": "spec-change",
+  "origin": "JW 요청(2026-12-23): 움직이는 서재 개편 4단계 도서 상세 모달",
   "review": "codex",
-  "feature_id": "BUG-015, BUG-016",
-  "goal": "비로그인 상태에서 ?edit= 링크로 수정 폼이 열리는 문제와, 마지막 페이지의 책이 없어지면 빈 목록이 보이는 문제를 고친다.",
-  "context": "둘 다 BooksLibraryContent.tsx에 있다. BUG-015: edit 이펙트가 로그인 확인 없이 폼을 연다. view 이펙트처럼 인증 확인 전(null)에는 기다리고, 비로그인이면 안내만 띄운다. BUG-016: listCurrentPage가 전체 페이지 수를 넘어도 그대로 슬라이스에 쓰인다. 범위로 보정한 값을 슬라이스와 BookList에 함께 쓴다. 플래너 직접 수정. 아카이브 관련 기록 없음.",
+  "feature_id": "UX-015",
+  "goal": "도서 상세 모달을 움직이는 서재 시안의 '펼친 책' 모양(왼쪽 표지, 오른쪽 기록)으로 바꾼다. 저장·키보드 동작은 그대로 둔다.",
+  "context": "[기준] docs/design/moving-library/mybooks.html의 <style>(.dialogTop .spread .plate .folio .info .tabbar .meta .track #page .status .notes .note .field와 1000px·740px 미디어쿼리)과 topbar()·detail()·info()·notes() 함수가 원본이다. 파일이 900KB이고 data URI 줄이 있으니 통째로 읽지 말고 cut -c1-1800으로 잘라 읽는다. 원칙은 DESIGN-BRIEF.md 2·5절, 결정은 docs/decisions.tsv D-006·D-007·D-009. innerHTML 조립은 JSX로 옮기고 예시 데이터·#demo·confirm 로직은 옮기지 않는다. 색은 globals.css의 CSS 변수, 스타일은 새 모듈 CSS(BookDetailModal.module.css)에 둔다. 값·버튼 문체는 BookList.module.css에 맞춘다.\n[현재 구조] BookDetailModal.tsx 862줄에 상태·저장 로직과 화면이 함께 있다. 여는 곳은 셋이다: BooksLibraryContent.tsx(onDelete 있음), archive/[year]/[month]/_components/MonthlyTimeline.tsx(onDelete가 안내 toast만 띄움), books/highlights/_components/BookHighlightsPageContent.tsx(onDelete 없음). props 인터페이스를 바꾸지 않아 세 곳 모두 고치지 않고 새 모양이 적용돼야 한다.\n[바꾸지 않을 것] 상태·쪽수·하이라이트의 저장 함수와 useEffect, 서버 액션 호출, 쪽수 보정(0~전체)과 blur 저장, Enter로 blur, 상태 변경 전 currentPageSaveRef 대기, 완독 인라인 확인과 취소, 저장 중 비활성화, 태그의 isImeEnter 처리, 본문 더블클릭 수정, 탭을 옮겨도 작성 중 내용 유지(BUG-009), useModalDialog(초점 복귀, 첫 Esc는 입력창에서 나오고 두 번째에 닫힘). 책 제목은 toPlainText, 저자는 formatAuthorName을 거친다. HTML로 출력하지 않는다.\n[틀] 폭 min(930px, 94vw), 최대 높이 90dvh, 배경 --canvas, 모서리는 각지게. 상자 안에서 세로로 스크롤되고 가로로 넘치지 않는다. 뒤 배경은 시안처럼 어두운 반투명+blur. 상자에 그림자를 넣지 않는다(D-006).\n[위쪽 줄] 스크롤해도 붙어 있다. 왼쪽에 작은 글자 'Books'(시안의 No. 번호는 예시 데이터 id라 넣지 않는다), 오른쪽에 수정·삭제·닫기. 수정과 삭제는 로그인 때만, 삭제는 onDelete가 있을 때만 보인다. 지금 본문 아래에 있는 두 버튼을 여기로 옮기는 것이며 탭과 무관하게 보인다. 삭제는 InlineDeleteConfirm을 그대로 쓰고 key도 유지한다. 확인 문구(두 줄)가 열려도 360px에서 닫기 버튼이 밀려나거나 넘치지 않게 한다. InlineDeleteConfirm.tsx는 다른 화면도 쓰므로 고치지 않는다.\n[왼쪽 면] 38%. 배경은 책마다 다른 색이 아니라 중립색 --surface 하나(D-009). 표지는 가운데에 -4도 기울여 두고 그림자를 준다. 아래에 카테고리와 형태. 시안의 'mybooks / 01' 순번은 넣지 않는다. 오른쪽 내용이 길어도 왼쪽 면 색이 끝까지 이어지고, 내용이 길 때 표지가 한참 아래로 내려가지 않게 위쪽에 둔다.\n[표지] BookCover.tsx(useCoverCandidates: 큰 이미지→원본→제목·저자 대체 표지)를 재사용한다. 지금 img는 원본 주소를 그대로 써서 흐리다. BookCover는 BookList.module.css의 클래스를 쓰므로 크기는 바깥 칸에서 정한다. 그림자는 .mount .cover처럼 부모 선택자로 주는데 모듈 CSS가 달라 그대로 못 쓴다. BookCover에 선택 prop(className 등)을 더하는 정도의 최소 수정은 허용하되 목록 모양이 달라지면 안 된다. 성인 도서는 비로그인이면 여는 쪽에서 막지만, 모달에서도 is_adult이고 isAuthenticated가 true가 아니면 locked로 넘긴다.\n[오른쪽 면] 보유 상태(작은 글자, --accent-rust) / 제목 h2(titleId 유지, 36px, 좁으면 28px, 긴 제목은 줄바꿈) / 저자 · 출판사 · 발매일(없는 값은 구분점까지 뺀다) / 탭 / 탭 내용.\n[탭] '도서 정보', '하이라이트 N'. N은 로그인 상태이고 불러오기가 끝났을 때만 붙인다. 지금의 aria-pressed 방식을 유지한다. 하이라이트가 있을 때 나오는 전체 하이라이트 화면 이동 버튼(onClose 후 router.push)은 하이라이트 탭 안쪽이 아니라 지금처럼 탭 줄 오른쪽에 둔다.\n[도서 정보 탭] 순서는 ① 상태와 읽은 비율(%) ② 독서 진행 쪽수 입력 / 전체 쪽 ③ 진행선 ④ 서지 정보 ⑤ 책 소개·북마크·메모.\n - 상태: 지금처럼 '읽기 전'·'읽는 중'이고 로그인일 때만 바꿀 수 있다. 라디오를 시안의 pill 모양으로 보이되 실제 input type=radio를 유지해 방향키와 radiogroup 이름이 그대로 동작하고, 숨긴 input의 초점이 pill에 보여야 한다. 지금은 <p>에 radiogroup을 줬는데 div로 바꾼다. 완독 확인 문구와 확인·취소는 pill 바로 아래에 나온다. 바꿀 수 없으면 글자로 보인다(완독은 완독일 함께, Collection은 이름 그대로).\n - 비율: total_pages>0일 때만 floor(current_page/total_pages*100)를 0~100으로 제한해 보인다. 0이면 %와 진행선을 숨기고 쪽수 입력은 남긴다. 저장된 viewingBook 값 기준이다. BookListEntries.tsx에 같은 계산이 있으면 books/utils.ts로 빼서 함께 쓰고 목록 결과는 그대로여야 한다. 진행선은 --accent-orange, 장식으로 보고 aria-hidden(값은 % 글자로 읽힌다).\n - 쪽수 입력 글자는 16px(iOS 확대 방지). 비로그인은 글자로만.\n - 서지 정보 dl: 구입일, 판매가, ISBN, 별점(잉크색 ★와 빈 ☆, role=img aria-label 'N점', 0이면 '미평가'), 링크(YES24면 'YES24에서 보기', 아니면 '도서 정보', 기존 판정 유지·새 창). 값이 없으면 '-', 링크는 없으면 줄을 뺀다. 1000px 초과 두 쌍, 이하 한 쌍씩.\n - 소개·북마크·메모는 상자 대신 가는 구분선으로 나눈다. 줄바꿈 유지, 긴 영문·주소가 넘치지 않게 한다.\n[하이라이트 탭] 내용 textarea와 태그 입력(라벨 이름 유지, 글자 16px), 태그 pill(누르면 삭제), 저장 버튼(검정 pill). 아래에 기록을 구분선으로 나눠 본문 17px·태그·시각·수정·삭제. 수정은 지금처럼 그 자리에서 하고 저장·취소를 둔다. 순번은 정렬이 수정 시각순이라 바뀌므로 넣지 않는다. 불러오는 중·없음·비로그인 안내 문구는 유지한다.\n[좁은 화면] 740px 이하에서 한 단으로 바뀐다. 왼쪽 면이 위로 가고 표지는 폭 115px, 카테고리·형태는 표지 옆 아래. 360px에서도 가로로 넘치지 않는다.\n[토큰] 주황은 진행선에만, 작은 강조 글자는 --accent-rust. 움직임을 새로 넣지 않는다.\n[구성] 파일이 크므로 화면을 도서 정보 탭과 하이라이트 탭 컴포넌트로 나눠도 된다. 하이라이트 상태는 탭을 바꿔도 남도록 모달에 두거나 언마운트되지 않게 한다.\n과거 사례: Tailwind v4는 정의되지 않은 토큰 클래스를 tsc·build가 잡지 못하므로 새 클래스의 토큰이 @theme에 있는지 직접 확인한다(출처 [[Tailwind v4에서 정의되지 않은 토큰 클래스는 tsc와 build가 잡지 못한다]], 1회 사례).",
   "scope": {
     "in": [
-      "src/app/books/_components/BooksLibraryContent.tsx"
+      "src/app/books/_components/BookDetailModal.tsx",
+      "src/app/books/_components/의 상세 전용 새 컴포넌트·모듈 CSS",
+      "src/app/books/_components/BookCover.tsx(선택 prop 추가만)",
+      "src/app/books/_components/BookListEntries.tsx, src/app/books/utils.ts(읽는 비율 계산 공유만)"
     ],
     "out": [
-      "다른 화면의 같은 문제",
-      "RLS·서버 액션",
-      "조회 오류 후 초점(D-019)"
+      "모달을 여는 세 화면(BooksLibraryContent, MonthlyTimeline, BookHighlightsPageContent)",
+      "도서 등록·수정 폼, 만화·포토북 상세 모달",
+      "useModalDialog, InlineDeleteConfirm, globals.css",
+      "서버 액션·DB·SQL·RLS",
+      "책마다 다른 배경색(D-009)",
+      "새 패키지 설치",
+      "docs·feature_list·HANDOFF.md 수정"
     ]
   },
   "done": [
-    "비로그인 ?edit= 진입 시 폼이 열리지 않고 로그인 안내가 나온다",
-    "로그인 상태 ?edit= 진입은 지금처럼 폼이 열린다",
-    "현재 페이지가 전체 페이지 수를 넘으면 마지막 페이지가 보인다",
-    "npx tsc --noEmit, npm run lint 통과"
+    "넓은 화면에서 표지와 기록이 좌우로, 740px 이하에서 위아래로 놓인다",
+    "표지가 큰 이미지→원본→대체 표지 순으로 나온다",
+    "상태 변경·완독 확인과 취소·쪽수 저장·하이라이트 추가·수정·삭제 코드 경로가 이전과 같다",
+    "탭을 옮겨도 작성 중인 하이라이트가 남는다",
+    "수정·삭제 버튼이 로그인·onDelete 조건에 맞게 위쪽 줄에 나온다",
+    "기존에 보이던 정보와 링크가 빠지지 않았다",
+    "세 사용처를 고치지 않았다",
+    "npx tsc --noEmit, npm run lint, npm run build:check 통과"
   ],
   "status": "done",
-  "result": "[변경 요약] BooksLibraryContent.tsx 1개 파일. BUG-015: edit 이펙트가 인증 확인 전(null)에는 기다리고, 비로그인이면 폼을 열지 않고 '로그인이 필요합니다.' 안내만 띄운다. BUG-016: 현재 페이지를 전체 페이지 수 이내로 보정한 visiblePage를 슬라이스와 BookList에 함께 쓴다.\n[건너뛴 항목] 없음.\n[검증] npx tsc --noEmit 통과, npm run lint 0 errors(기존 경고 16). 구조 변경이 아니라 build:check는 생략.\n[git diff --stat] BooksLibraryContent.tsx 13줄(+9 -4).\n[플래너 최종 검수]\n검수: 지적 2 / 반영 0 / 반박 2 (D-020, D-021)\n[약한 부분·확인하지 못한 것] 브라우저에서 두 버그의 steps를 확인하지 않았다."
+  "result": "[변경 요약]\n- BookDetailModal.tsx: 상태·저장 함수·useEffect·useModalDialog는 그대로 두고 화면만 교체. 어두운 반투명+blur 배경, min(930px,94vw)·90dvh·--canvas·각진 상자(그림자 없음, 가로 넘침 hidden). 붙는 위쪽 줄(왼쪽 'Books', 오른쪽 수정·InlineDeleteConfirm(key 유지)·닫기). 펼친 면(왼쪽 38% --surface 면에 BookCover -4도+그림자, 아래 카테고리·형태 / 오른쪽 보유 상태(--accent-rust)·h2(titleId 유지)·저자 · 출판사 · 발매일(빈 값은 구분점째 제외)·탭). 탭은 aria-pressed 유지, '하이라이트 N'은 로그인+불러오기 끝났을 때만, 전체 하이라이트 이동 버튼은 탭 줄 오른쪽. 쓰지 않게 된 Tailwind 클래스 상수와 아이콘 import 정리, formatDateTime은 하이라이트 탭으로 옮김.\n- BookDetailInfoTab.tsx(신규): 상태 pill(실제 input type=radio, div role=radiogroup aria-label=상태, 숨긴 input의 :focus-visible을 pill에 표시) + 읽은 비율 % → 완독 확인·취소(pill 바로 아래) → 독서 진행 쪽수 입력(16px, blur 저장·Enter blur 그대로)/전체 쪽 → 진행선(--accent-orange, aria-hidden) → dl(구입일·판매가·ISBN·별점 ★☆ role=img 'N점'/미평가·링크(기존 YES24 판정, 새 창, 없으면 줄 제외)) → 책 소개·북마크·메모(가는 구분선, pre-wrap, overflow-wrap:anywhere).\n- BookDetailHighlightTab.tsx(신규): 기존 하이라이트 JSX를 옮겨 모양만 바꿈(textarea·태그 입력 16px·라벨 유지, 태그 pill 삭제, 검정 pill 저장 버튼, 기록은 구분선+본문 17px·태그·시각·수정/삭제, 더블클릭 수정, 인라인 저장·취소). 상태는 모두 모달에 있어 탭을 옮겨도 작성 내용이 남음(BUG-009 유지).\n- BookDetailModal.module.css(신규): 상자·위쪽 줄·펼친 면·탭·정보·하이라이트 스타일, 1000px 이하 dl 한 쌍, 740px 이하 한 단(표지 115px 가운데, 카테고리·형태는 표지 오른쪽 아래). 색은 모두 globals.css 변수.\n- BookCover.tsx: 선택 prop coverClassName 추가(.cover 요소에 덧붙임). 넘기지 않으면 결과 className이 이전과 같아 목록 모양 불변.\n- utils.ts: getReadingPercent(book) 추가(total_pages>0일 때 floor 후 0~100 제한, 아니면 null). BookListEntries.tsx는 기존 readingPercent를 지우고 status==='읽는 중'일 때만 이 함수를 써서 결과 동일.\n\n[건너뛴 항목] 없음. 세 사용처·InlineDeleteConfirm·useModalDialog·globals.css는 고치지 않음.\n\n[스스로 판단해 정한 것]\n- isHighlightsLoading 초기값을 false → (isAuthenticated === true)로 바꿈. 첫 렌더에서 effect가 돌기 전 '하이라이트 0'이 한 프레임 보이는 것을 막기 위해서다. useEffect 자체는 그대로.\n- 수정·삭제·닫기와 하이라이트 수정·삭제는 시안의 글자 버튼 대신 기존 아이콘 버튼을 유지했다. InlineDeleteConfirm(기본 icon 변형)을 고치지 않고 짝을 맞추기 위해서다.\n- 쪽수 단위 표기를 'p'에서 시안대로 '쪽'으로 바꿈(토스트 문구의 p는 그대로).\n- 상태 radio는 지금처럼 읽기 전·읽는 중·완독 세 개.\n- 왼쪽 면은 위에서부터 표지를 둠(justify 기본 시작), 그리드 셀이 늘어나 면 색은 끝까지 이어짐.\n- 별점 빈 별은 5점 만점 기준(5-rank).\n- 하이라이트 안내 문구(불러오는 중·없음·비로그인)는 상자 대신 구분선 위 가운데 글자로.\n\n[검증]\n- npx tsc --noEmit: 통과\n- npm run lint: 0 errors(경고 15건은 모두 기존 다른 파일의 img 경고, 이번 파일 없음)\n- npm run build:check: 통과\n\n[git diff --stat (src)] BookCover.tsx 19, BookDetailModal.tsx 590(+151/-474 중 대부분), BookListEntries.tsx 10, utils.ts 6 → 4 files, 151+ 474-. 신규 untracked: BookDetailInfoTab.tsx, BookDetailHighlightTab.tsx, BookDetailModal.module.css.\n\n[약한 부분·확인하지 못한 것]\n- 브라우저 확인을 하지 않음(지시대로). 360px에서 삭제 확인 문구가 열렸을 때 위쪽 줄 배치, 740px 이하 표지·카테고리 배치, 1000px 경계 dl, pill 초점선, 긴 제목 줄바꿈은 JW 확인 필요.\n- pill의 선택·초점 표시는 :has()에 의존(최신 Safari·Chrome 지원). 구형 웹뷰면 선택 표시가 안 보일 수 있음.\n- 표지 img는 BookCover의 loading=lazy를 그대로 써서 모달 안에서도 지연 로드됨(화면 안이라 바로 로드될 것으로 봄).\n- 하이라이트 탭 컴포넌트 props가 27개로 많음. 상태를 모달에 두라는 조건 때문이며, 묶음 객체로 바꿀지는 검토 여지.\n- 책을 바꿔 열 때(viewingBook.id 변경) effect가 돌기 전 한 프레임은 이전 책의 하이라이트 수가 보일 수 있음(기존 effect 구조상).\n\n[검수 반영]\n1. BookDetailInfoTab.tsx: 비율·진행선 숨김 조건을 getReadingPercent가 null일 때(전체 쪽수 0)로만 바꿈. 0%여도 '0%'와 빈 진행선이 보임.\n2. BookDetailModal.module.css .tag: max-width:100%, overflow-wrap:anywhere, text-align:left 추가. 작성란·수정란 태그 버튼과 저장된 기록의 태그 span이 같은 클래스라 모두 적용.\n3. BookDetailModal.module.css .dialog: scroll-padding-top:72px 추가. 위쪽 줄은 넓은 화면 약 61px(패딩 20+닫기 40+선 1), 740px 이하 약 53px. 삭제 확인 문구가 열려 위쪽 줄이 두 줄이 되면 72px보다 높아질 수 있음.\n4. BookDetailHighlightTab.tsx: 로그인 상태 작성란 앞에 <h3 className=\"sr-only\">하이라이트 기록</h3> 복원(Tailwind 기본 유틸, 다른 파일에서도 사용 중).\n저장 경쟁 조건과 책 교체 시 건수는 지시대로 고치지 않음.\n검증: npx tsc --noEmit 통과, npm run lint 0 errors(경고 15건은 기존 다른 파일). build:check는 지시대로 다시 돌리지 않음.\n확인하지 못한 것: 360px 긴 태그 줄바꿈과 Shift+Tab 스크롤 위치는 브라우저 미확인.\n\n[플래너 최종 검수]\n검수: 지적 6 / 반영 3 / 반박 1 (보류 2)\n- 반영: 긴 태그가 좁은 화면에서 잘림(BookDetailModal.module.css)\n- 반영: 위쪽 고정 줄에 키보드 초점이 가릴 수 있음(BookDetailModal.module.css)\n- 반영: '하이라이트 기록' 제목이 사라짐(BookDetailHighlightTab.tsx)\n- 보류: 쪽수 저장 중 수정 열기 → BUG-017, 불러오는 중 하이라이트 저장 → BUG-018(D-022)\n- 반박: 아카이브에서 책이 바뀔 때 이전 하이라이트 수 노출(D-023)\n플래너 추가 수정 요청: 비율 0%일 때도 비율과 진행선 표시. 저장 함수·이펙트는 HEAD와 비교해 isHighlightsLoading 초기값 외 차이 없음을 확인. 검수 반영 후 tsc와 build:check 통과 확인. 브라우저 확인은 하지 않음."
 }

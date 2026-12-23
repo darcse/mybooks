@@ -1,0 +1,27 @@
+{
+  "id": "T-026",
+  "reason": "bug",
+  "origin": "codex 검수 T-025(D-018), JW 승인(2026-12-23)",
+  "review": "codex",
+  "feature_id": "BUG-015, BUG-016",
+  "goal": "비로그인 상태에서 ?edit= 링크로 수정 폼이 열리는 문제와, 마지막 페이지의 책이 없어지면 빈 목록이 보이는 문제를 고친다.",
+  "context": "둘 다 BooksLibraryContent.tsx에 있다. BUG-015: edit 이펙트가 로그인 확인 없이 폼을 연다. view 이펙트처럼 인증 확인 전(null)에는 기다리고, 비로그인이면 안내만 띄운다. BUG-016: listCurrentPage가 전체 페이지 수를 넘어도 그대로 슬라이스에 쓰인다. 범위로 보정한 값을 슬라이스와 BookList에 함께 쓴다. 플래너 직접 수정. 아카이브 관련 기록 없음.",
+  "scope": {
+    "in": [
+      "src/app/books/_components/BooksLibraryContent.tsx"
+    ],
+    "out": [
+      "다른 화면의 같은 문제",
+      "RLS·서버 액션",
+      "조회 오류 후 초점(D-019)"
+    ]
+  },
+  "done": [
+    "비로그인 ?edit= 진입 시 폼이 열리지 않고 로그인 안내가 나온다",
+    "로그인 상태 ?edit= 진입은 지금처럼 폼이 열린다",
+    "현재 페이지가 전체 페이지 수를 넘으면 마지막 페이지가 보인다",
+    "npx tsc --noEmit, npm run lint 통과"
+  ],
+  "status": "done",
+  "result": "[변경 요약] BooksLibraryContent.tsx 1개 파일. BUG-015: edit 이펙트가 인증 확인 전(null)에는 기다리고, 비로그인이면 폼을 열지 않고 '로그인이 필요합니다.' 안내만 띄운다. BUG-016: 현재 페이지를 전체 페이지 수 이내로 보정한 visiblePage를 슬라이스와 BookList에 함께 쓴다.\n[건너뛴 항목] 없음.\n[검증] npx tsc --noEmit 통과, npm run lint 0 errors(기존 경고 16). 구조 변경이 아니라 build:check는 생략.\n[git diff --stat] BooksLibraryContent.tsx 13줄(+9 -4).\n[플래너 최종 검수]\n검수: 지적 2 / 반영 0 / 반박 2 (D-020, D-021)\n[약한 부분·확인하지 못한 것] 브라우저에서 두 버그의 steps를 확인하지 않았다."
+}

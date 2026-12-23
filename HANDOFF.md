@@ -4,9 +4,9 @@
 
 ## 현재 상태
 
-- '움직이는 서재' 디자인 개편 중. 순서: 메인 A(모빌) → 메인 B(헤더·통계·최근 구입·Timeless) → 도서 목록 → 상세 모달. 도서 목록(T-025, UX-014)까지 끝났고 상세 모달만 남았다
-- UX-014는 passes: true(2026-12-23 JW 확인)
-- BUG-015·BUG-016은 T-026으로 수정·검수·커밋했다. 화면 확인 전이라 passes: false
+- '움직이는 서재' 디자인 개편의 네 화면(홈 모빌, 헤더·홈 하단, 도서 목록, 상세 모달) 구현이 모두 끝났다. 상세 모달(T-027, UX-015)은 화면 확인 전이라 passes: false
+- BUG-015·BUG-016도 화면 확인 전이라 passes: false
+- BUG-017(쪽수 저장 중 수정 → 이전 쪽수로 덮어쓸 수 있음)·BUG-018(불러오는 중 하이라이트 저장 → 목록에서 사라짐)을 등록했다. 아직 고치지 않았다
 - UX-012는 passes: false. '읽는 중 5권 이상'과 '오늘의 소장전'(읽는 중 0권)은 현재 데이터(읽는 중 3권)로 나오지 않아 못 봤다
 - 이전 작업의 미확인 항목(passes: false):
   - BUG-009: 작성 중 상태 변경, 다른 도서를 열었을 때 / BUG-010: 성인 '도서'(만화는 확인), 대시보드에서 진입
@@ -27,7 +27,8 @@
 - 레포는 공개 상태이며 브리프·시안을 올려도 된다고 JW가 확인했다(2026-12-22)
 - 도서 목록은 `BookList.tsx`(도구 줄·빈 상태)·`BookListEntries.tsx`(전시·목록 항목)·`BookCover.tsx`·`BookList.module.css`다. 보기 선택은 localStorage `mybooks:books-view`에 저장한다
 - 표지 실패 처리는 `src/hooks/useCoverCandidates.ts`를 쓴다(홈 RackCover와 공용). url이 바뀌는 곳은 key로 다시 마운트한다
-
+- 상세 모달은 `BookDetailModal.tsx`(상태·저장 로직)·`BookDetailInfoTab.tsx`·`BookDetailHighlightTab.tsx`(화면)·`BookDetailModal.module.css`다. 도서 목록·하이라이트 화면·월별 아카이브가 함께 쓴다
+- 읽는 비율 계산은 `getReadingPercent`(src/app/books/utils.ts)를 목록과 상세가 함께 쓴다
 
 ## 주의사항
 
@@ -41,10 +42,10 @@
 - Tailwind 기본 스타일이 `sup`를 위로 올린다(top: -0.5em). 새 `sup`에는 `top: 0`을 준다
 - `git restore`는 가드 훅이 막는다. JW가 터미널에서 직접 실행한다
 - 이 맥의 `npm install`(npm 11.9.0)은 package-lock.json의 libc 항목 60줄을 지운다. 커밋하지 않는다
-
+- 상세 모달의 위쪽 줄은 sticky이고 `.dialog`의 `scroll-padding-top: 72px`가 그 높이에 맞춰져 있다. 줄 높이를 바꾸면 함께 맞춘다
 
 ## 다음 첫 액션
 
-1. BUG-015·016 화면 확인 결과를 JW에게 묻고, 통과하면 passes를 바꾼다
-2. 도서 상세 모달 작업 지시(T-027, UX-015)를 쓴다. 기준은 `docs/design/moving-library/DESIGN-BRIEF.md` 5절, 대상은 `src/app/books/_components/BookDetailModal.tsx`. 하이라이트 화면도 이 모달을 쓴다. T-026의 TASK.json은 `docs/tasks/T-026.json`으로 보관한다
+1. UX-015와 BUG-015·016의 화면 확인 결과를 JW에게 묻고, 통과한 것만 passes를 바꾼다
+2. BUG-017을 고치는 작업 지시(T-028)를 쓴다. `BookDetailModal.tsx`의 `handleSaveCurrentPage`·`currentPageSaveRef`와 여는 세 화면의 onEdit·onBookUpdated를 함께 본다. BUG-018은 같은 파일의 첫 조회 이펙트다. T-027의 TASK.json은 `docs/tasks/T-027.json`으로 보관한다
 3. 화면 확인 주소는 JW에게 묻는다(2026-12-23에는 localhost:3000). 에고 라이트 확인은 건마다 JW 승인을 받는다

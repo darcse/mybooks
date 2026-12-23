@@ -2,9 +2,8 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { BookMarked, BookOpen, Bookmark, Check, FileText, Pencil, X } from 'lucide-react';
+import { BookMarked, Pencil, X } from 'lucide-react';
 import { toast } from 'sonner';
-import { SavingLabel } from '@/components/AsyncMutationUi';
 import { InlineDeleteConfirm } from '@/components/InlineDeleteConfirm';
 import { formatAuthorName, toPlainText } from '@/lib/format';
 import { toKstDate } from '@/lib/date';
@@ -20,6 +19,10 @@ import {
 } from '../actions';
 import type { Book, BookHighlight } from '../types';
 import { getOwnershipStatus } from '../utils';
+import { BookCover } from './BookCover';
+import { BookDetailHighlightTab } from './BookDetailHighlightTab';
+import { BookDetailInfoTab } from './BookDetailInfoTab';
+import styles from './BookDetailModal.module.css';
 
 interface BookDetailModalProps {
   viewingBook: Book;
@@ -32,13 +35,6 @@ interface BookDetailModalProps {
   onBookUpdated?: (book: Book) => void | Promise<void>;
 }
 
-const inputClass =
-  'h-9 w-full rounded-md border border-hairline bg-surface-elevated px-3 text-sm text-ink outline-none focus:border-[var(--hairline-strong)]';
-const textareaClass =
-  'w-full min-h-24 rounded-md border border-hairline bg-surface-elevated px-3 py-2 text-sm text-ink outline-none focus:border-[var(--hairline-strong)]';
-const inlineNumberClass =
-  'inline h-8 w-[4.5rem] rounded-md border border-hairline bg-surface-elevated px-2 text-sm text-ink outline-none focus:border-[var(--hairline-strong)] disabled:opacity-50';
-
 function normalizeTag(raw: string) {
   const trimmed = raw.trim().replace(/^#+/, '').replace(/\s+/g, '');
   return trimmed ? `#${trimmed}` : null;
@@ -49,17 +45,6 @@ function parseTagsFromInput(raw: string) {
     .split(/\s+/)
     .map(normalizeTag)
     .filter((tag): tag is string => Boolean(tag));
-}
-
-function formatDateTime(value?: string | null) {
-  if (!value) return '';
-  return new Intl.DateTimeFormat('ko-KR', {
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-    hour: '2-digit',
-    minute: '2-digit',
-  }).format(new Date(value));
 }
 
 function isUnauthorizedError(error: unknown) {
@@ -79,7 +64,7 @@ export function BookDetailModal({
   const router = useRouter();
   const [activeTab, setActiveTab] = useState<'info' | 'highlight'>('info');
   const [highlights, setHighlights] = useState<BookHighlight[]>([]);
-  const [isHighlightsLoading, setIsHighlightsLoading] = useState(false);
+  const [isHighlightsLoading, setIsHighlightsLoading] = useState(isAuthenticated === true);
   const [isSubmittingHighlight, setIsSubmittingHighlight] = useState(false);
   const [highlightContent, setHighlightContent] = useState('');
   const [highlightTagInput, setHighlightTagInput] = useState('');
@@ -393,269 +378,25 @@ export function BookDetailModal({
   const canChangeStatus =
     isAuthenticated === true &&
     (viewingBook.status === '읽기 전' || viewingBook.status === '읽는 중');
+  const title = toPlainText(viewingBook.title);
+  const author = formatAuthorName(viewingBook.author);
+  const byline = [author, viewingBook.publisher, viewingBook.publish_date].filter(Boolean).join(' · ');
+  const isCoverLocked = !!viewingBook.is_adult && isAuthenticated !== true;
+  const showHighlightCount = isAuthenticated === true && !isHighlightsLoading;
+
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
-      <div {...dialogProps} className="relative max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-sm border border-hairline bg-surface p-8">
-        <button
-          type="button"
-          onClick={onClose}
-          className="absolute right-5 top-4 text-2xl font-medium text-mute hover:text-ink"
-          aria-label="닫기"
-        >
-          &times;
-        </button>
-        <h2 id={titleId} className="mb-4 pr-8 text-xl font-medium text-ink">
-          {toPlainText(viewingBook.title)}
-        </h2>
-        <div className="mb-6 flex flex-col gap-6 border-b border-hairline pb-6 sm:flex-row">
-          {viewingBook.cover_image_url && (
-            <img
-              src={viewingBook.cover_image_url}
-              alt="표지"
-              className="mx-auto h-48 w-32 shrink-0 rounded-sm border border-hairline object-cover sm:mx-0"
-            />
-          )}
-          <div className="flex-1 space-y-2 pt-4 text-sm text-body">
-            <p>
-              <strong className="text-ink">저자:</strong> {formatAuthorName(viewingBook.author)}
-            </p>
-            <p>
-              <strong className="text-ink">출판사:</strong> {viewingBook.publisher || '-'}
-            </p>
-            <p>
-              <strong className="text-ink">발매일:</strong> {viewingBook.publish_date || '-'}
-            </p>
-            <p>
-              <strong className="text-ink">ISBN:</strong> {viewingBook.isbn || '-'}
-            </p>
-            <p>
-              <strong className="text-ink">판매가:</strong>{' '}
-              {viewingBook.price ? `${Number(viewingBook.price).toLocaleString()}원` : '-'}
-            </p>
-            {viewingBook.link && (
-              <p>
-                <strong className="text-ink">도서 링크:</strong>{' '}
-                <a
-                  href={viewingBook.link}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="break-all text-ink underline underline-offset-4"
-                >
-                  {(() => {
-                    try {
-                      const host = new URL(viewingBook.link).hostname.toLowerCase();
-                      return host === 'yes24.com' || host.endsWith('.yes24.com')
-                        ? 'YES24에서 보기'
-                        : '도서 정보';
-                    } catch {
-                      return '도서 정보';
-                    }
-                  })()}
-                </a>
-              </p>
-            )}
-            <p>
-              <strong className="text-ink">보유 상태:</strong>{' '}
-              <span className="font-medium text-ink">{getOwnershipStatus(viewingBook)}</span>
-            </p>
-          </div>
-        </div>
-        <div className="mb-6 border-b border-hairline">
-          <div className="-mb-px flex items-center justify-between gap-4">
-            <div className="flex gap-6">
-              <button
-                type="button"
-                onClick={() => setActiveTab('info')}
-                className={`border-b-2 px-1 pb-3 text-sm transition-colors ${
-                  activeTab === 'info'
-                    ? 'border-ink font-medium text-ink'
-                    : 'border-transparent text-mute hover:text-body'
-                }`}
-                aria-pressed={activeTab === 'info'}
-              >
-                도서 정보
-              </button>
-              <button
-                type="button"
-                onClick={() => setActiveTab('highlight')}
-                className={`border-b-2 px-1 pb-3 text-sm transition-colors ${
-                  activeTab === 'highlight'
-                    ? 'border-ink font-medium text-ink'
-                    : 'border-transparent text-mute hover:text-body'
-                }`}
-                aria-pressed={activeTab === 'highlight'}
-              >
-                하이라이트
-              </button>
-            </div>
-            {hasHighlights ? (
-              <button
-                type="button"
-                onClick={() => {
-                  onClose();
-                  router.push(`/books/highlights?bookId=${viewingBook.id}`);
-                }}
-                className="mb-px inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-hairline text-body transition-colors hover:bg-surface-elevated hover:text-ink"
-                aria-label="하이라이트 화면에서 이 도서 보기"
-                title="하이라이트 화면에서 이 도서 보기"
-              >
-                <BookMarked className="size-4" strokeWidth={1.8} />
-              </button>
-            ) : null}
-          </div>
-        </div>
-        {activeTab === 'info' ? (
-          <>
-            <div className="mb-6 grid grid-cols-2 gap-x-6 gap-y-4 text-sm text-body">
-              <p>
-                <strong className="text-ink">카테고리:</strong> {viewingBook.category}
-              </p>
-              <p>
-                <strong className="text-ink">형태:</strong> {viewingBook.format}
-              </p>
-              <p
-                className={
-                  canChangeStatus ? 'col-span-2 flex flex-wrap items-center gap-x-3 gap-y-2' : undefined
-                }
-                role={canChangeStatus ? 'radiogroup' : undefined}
-                aria-label={canChangeStatus ? '상태' : undefined}
-              >
-                <strong className="text-ink">상태:</strong>{' '}
-                {canChangeStatus ? (
-                  <>
-                    {(['읽기 전', '읽는 중', '완독'] as const).map((status) => (
-                      <label
-                        key={status}
-                        className="inline-flex items-center gap-1 font-medium text-ink"
-                      >
-                        <input
-                          type="radio"
-                          name={`book-status-${viewingBook.id}`}
-                          value={status}
-                          checked={statusChoice === status}
-                          disabled={isSavingStatus}
-                          onChange={() => {
-                            void handleStatusChange(status);
-                          }}
-                          className="h-4 w-4 border-hairline"
-                        />
-                        {status}
-                      </label>
-                    ))}
-                    {confirmingFinish ? (
-                      <span className="flex flex-wrap items-center gap-2">
-                        <span className="text-xs text-mute">완독으로 변경할까요?</span>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            void handleConfirmFinish();
-                          }}
-                          disabled={isSavingStatus}
-                          className="rounded-md border border-hairline bg-surface px-3 py-1.5 text-xs font-medium text-body hover:text-ink disabled:opacity-60"
-                        >
-                          확인
-                        </button>
-                        <button
-                          type="button"
-                          onClick={handleCancelFinish}
-                          disabled={isSavingStatus}
-                          className="rounded-md border border-hairline px-3 py-1.5 text-xs font-medium text-body hover:text-ink disabled:opacity-60"
-                        >
-                          취소
-                        </button>
-                      </span>
-                    ) : null}
-                  </>
-                ) : (
-                  <span className="font-medium text-ink">
-                    {viewingBook.status === '완독' && viewingBook.finished_at
-                      ? `완독 (${viewingBook.finished_at})`
-                      : viewingBook.status === 'Collection'
-                        ? 'Collection'
-                        : viewingBook.status}
-                  </span>
-                )}
-              </p>
-              <p>
-                <strong className="text-ink">구입일:</strong> {viewingBook.purchase_date || '-'}
-              </p>
-              <p>
-                <strong className="text-ink">별점:</strong>{' '}
-                {viewingBook.rank > 0 ? (
-                  <span role="img" aria-label={`${viewingBook.rank}점`}>
-                    {'⭐'.repeat(viewingBook.rank)}
-                  </span>
-                ) : (
-                  '미평가'
-                )}
-              </p>
-              <p className="flex flex-wrap items-center gap-1">
-                <strong className="text-ink">독서 진행:</strong>
-                {isAuthenticated ? (
-                  <>
-                    <input
-                      type="number"
-                      min={0}
-                      max={viewingBook.total_pages > 0 ? viewingBook.total_pages : undefined}
-                      value={currentPageInput}
-                      onChange={(event) => setCurrentPageInput(event.target.value)}
-                      onBlur={handleSaveCurrentPage}
-                      onKeyDown={handleCurrentPageKeyDown}
-                      disabled={isSavingCurrentPage || isSavingStatus}
-                      className={inlineNumberClass}
-                      aria-label="현재 읽은 페이지"
-                    />
-                    <span>/ {viewingBook.total_pages}p</span>
-                  </>
-                ) : (
-                  <span>
-                    {viewingBook.current_page} / {viewingBook.total_pages}p
-                  </span>
-                )}
-              </p>
-            </div>
-            <div className="space-y-4 border-t border-hairline pt-6 text-sm">
-              {viewingBook.description && (
-                <div>
-                  <strong className="mb-2 flex items-center text-ink">
-                    <BookOpen className="mr-1.5 size-4 shrink-0 text-mute" />
-                    책 소개
-                  </strong>
-                  <p className="whitespace-pre-wrap rounded-sm border border-hairline bg-surface-elevated p-4 leading-relaxed text-body">
-                    {viewingBook.description}
-                  </p>
-                </div>
-              )}
-              {viewingBook.bookmark?.trim() && (
-                <div>
-                  <strong className="mb-2 flex items-center text-ink">
-                    <Bookmark className="mr-1.5 size-4 shrink-0 text-mute" />
-                    북마크
-                  </strong>
-                  <p className="whitespace-pre-wrap rounded-sm border border-hairline bg-surface-elevated p-4 leading-relaxed text-body">
-                    {viewingBook.bookmark}
-                  </p>
-                </div>
-              )}
-              {viewingBook.memo?.trim() && (
-                <div>
-                  <strong className="mb-2 flex items-center text-ink">
-                    <FileText className="mr-1.5 size-4 shrink-0 text-mute" />
-                    메모
-                  </strong>
-                  <p className="whitespace-pre-wrap rounded-sm border border-hairline bg-surface-elevated p-4 leading-relaxed text-body">
-                    {viewingBook.memo}
-                  </p>
-                </div>
-              )}
-            </div>
+    <div className={styles.backdrop}>
+      <div {...dialogProps} className={styles.dialog}>
+        <div className={styles.top}>
+          <span className={styles.micro}>Books</span>
+          <div className={styles.tools}>
             {isAuthenticated && (
-              <div className="mt-6 flex justify-end gap-2 border-t border-hairline pt-6">
+              <>
                 <button
                   type="button"
                   onClick={onEdit}
                   disabled={isDeleting}
-                  className="inline-flex items-center justify-center rounded-md border border-hairline p-2 text-body hover:text-ink disabled:opacity-60"
+                  className={styles.iconBtn}
                   aria-label="정보 수정"
                   title="수정"
                 >
@@ -670,192 +411,121 @@ export function BookDetailModal({
                     ariaLabel="삭제"
                   />
                 )}
-              </div>
-            )}
-          </>
-        ) : (
-          <div className="space-y-6">
-            {isAuthenticated ? (
-              <>
-                <div className="rounded-sm border border-hairline bg-surface-elevated p-5">
-                  <div className="mb-4">
-                    <h3 className="text-base font-medium text-ink">하이라이트 기록</h3>
-                  </div>
-                  <div className="space-y-4">
-                    <textarea
-                      aria-label="하이라이트 내용"
-                      value={highlightContent}
-                      onChange={(event) => setHighlightContent(event.target.value)}
-                      placeholder="문장, 메모, 아이디어를 기록해 보세요."
-                      className={`${textareaClass} min-h-32`}
-                    />
-                    <div className="space-y-3">
-                      <input
-                        value={highlightTagInput}
-                        onChange={(event) => setHighlightTagInput(event.target.value)}
-                        onKeyDown={handleTagKeyDown}
-                        onBlur={commitPendingTags}
-                        placeholder="#인용구 #아이디어 형태로 입력 후 스페이스 또는 엔터"
-                        aria-label="하이라이트 태그"
-                        className={inputClass}
-                      />
-                      {highlightTags.length > 0 ? (
-                        <div className="flex flex-wrap gap-2">
-                          {highlightTags.map((tag) => (
-                            <button
-                              key={tag}
-                              type="button"
-                              onClick={() => handleRemoveTag(tag)}
-                              aria-label={`${tag} 태그 삭제`}
-                              className="rounded-full border border-hairline bg-surface px-3 py-1 text-xs font-medium text-body hover:text-ink"
-                            >
-                              {tag} ×
-                            </button>
-                          ))}
-                        </div>
-                      ) : null}
-                    </div>
-                    <div className="flex justify-end">
-                      <button
-                        type="button"
-                        onClick={handleSaveHighlight}
-                        disabled={isSubmittingHighlight}
-                        className="rounded-md border border-hairline bg-surface px-5 py-2.5 text-sm font-medium text-body hover:text-ink disabled:opacity-50"
-                      >
-                        {isSubmittingHighlight ? <SavingLabel text="저장 중..." /> : '하이라이트 저장'}
-                      </button>
-                    </div>
-                  </div>
-                </div>
-                <div className="space-y-3">
-                  {isHighlightsLoading ? (
-                    <div className="rounded-sm border border-hairline bg-surface-elevated px-5 py-10 text-center text-sm text-mute">
-                      하이라이트를 불러오는 중입니다.
-                    </div>
-                  ) : sortedHighlights.length > 0 ? (
-                    sortedHighlights.map((highlight) => (
-                      <div
-                        key={highlight.id}
-                        className="rounded-sm border border-hairline bg-surface-elevated p-5"
-                      >
-                        <div className="mb-3 flex items-start justify-between gap-4">
-                          {inlineEditingId === highlight.id ? (
-                            <div className="min-w-0 flex-1 space-y-3">
-                              <textarea
-                                aria-label="하이라이트 내용"
-                                value={inlineEditingContent}
-                                onChange={(event) => setInlineEditingContent(event.target.value)}
-                                className={`${textareaClass} min-h-28`}
-                              />
-                              <input
-                                value={inlineEditingTagInput}
-                                onChange={(event) => setInlineEditingTagInput(event.target.value)}
-                                onKeyDown={handleInlineTagKeyDown}
-                                onBlur={commitInlinePendingTags}
-                                placeholder="#인용구 #아이디어 형태로 입력 후 스페이스 또는 엔터"
-                                aria-label="하이라이트 태그"
-                                className={inputClass}
-                              />
-                              {inlineEditingTags.length > 0 ? (
-                                <div className="flex flex-wrap gap-2">
-                                  {inlineEditingTags.map((tag) => (
-                                    <button
-                                      key={`${highlight.id}-edit-${tag}`}
-                                      type="button"
-                                      onClick={() => handleRemoveInlineTag(tag)}
-                                      aria-label={`${tag} 태그 삭제`}
-                                      className="rounded-full border border-hairline bg-surface px-3 py-1 text-xs font-medium text-body hover:text-ink"
-                                    >
-                                      {tag} ×
-                                    </button>
-                                  ))}
-                                </div>
-                              ) : null}
-                            </div>
-                          ) : (
-                            <p
-                              className="min-w-0 flex-1 whitespace-pre-wrap text-sm leading-relaxed text-body"
-                              onDoubleClick={() => beginInlineEdit(highlight)}
-                            >
-                              {highlight.content}
-                            </p>
-                          )}
-                          <div className="flex shrink-0 items-center gap-2">
-                            {inlineEditingId === highlight.id ? (
-                              <>
-                                <button
-                                  type="button"
-                                  onClick={resetInlineEdit}
-                                  disabled={isSavingInlineEdit}
-                                  className="inline-flex items-center justify-center rounded-md border border-hairline p-2 text-body hover:text-ink disabled:opacity-50"
-                                  aria-label="수정 취소"
-                                  title="취소"
-                                >
-                                  <X className="size-4" strokeWidth={1.8} />
-                                </button>
-                                <button
-                                  type="button"
-                                  onClick={() => handleSaveInlineEdit(highlight.id)}
-                                  disabled={isSavingInlineEdit}
-                                  className="inline-flex items-center justify-center rounded-md border border-hairline bg-surface p-2 text-body hover:text-ink disabled:opacity-50"
-                                  aria-label="수정 저장"
-                                  title="저장"
-                                >
-                                  <Check className="size-4" strokeWidth={1.8} />
-                                </button>
-                              </>
-                            ) : (
-                              <>
-                                <button
-                                  type="button"
-                                  onClick={() => beginInlineEdit(highlight)}
-                                  className="inline-flex items-center justify-center rounded-md border border-hairline p-2 text-body hover:text-ink"
-                                  aria-label="하이라이트 수정"
-                                  title="수정"
-                                >
-                                  <Pencil className="size-4" strokeWidth={1.8} />
-                                </button>
-                                <InlineDeleteConfirm
-                                  key={`highlight-delete-${highlight.id}`}
-                                  message="이 하이라이트를 삭제하시겠습니까?"
-                                  onConfirm={() => handleDeleteHighlight(highlight.id)}
-                                  ariaLabel="하이라이트 삭제"
-                                />
-                              </>
-                            )}
-                          </div>
-                        </div>
-                        {inlineEditingId !== highlight.id && (highlight.tags || []).length > 0 ? (
-                          <div className="flex flex-wrap items-center gap-2">
-                            {(highlight.tags || []).map((tag) => (
-                              <span
-                                key={`${highlight.id}-${tag}`}
-                                className="rounded-full border border-hairline bg-surface px-3 py-1 text-xs font-medium text-body"
-                              >
-                                {tag}
-                              </span>
-                            ))}
-                          </div>
-                        ) : null}
-                        <p className="mt-3 text-xs text-mute">
-                          {formatDateTime(highlight.updated_at || highlight.created_at)}
-                        </p>
-                      </div>
-                    ))
-                  ) : (
-                    <div className="rounded-sm border border-hairline bg-surface-elevated px-5 py-10 text-center text-sm text-mute">
-                      저장된 하이라이트가 없습니다.
-                    </div>
-                  )}
-                </div>
               </>
-            ) : (
-              <div className="rounded-sm border border-hairline bg-surface-elevated px-5 py-10 text-center text-sm text-mute">
-                하이라이트는 로그인 후 기록하고 관리할 수 있습니다.
-              </div>
             )}
           </div>
-        )}
+          <button type="button" onClick={onClose} className={styles.close} aria-label="닫기">
+            <X className="size-[22px]" strokeWidth={1.6} />
+          </button>
+        </div>
+        <div className={styles.spread}>
+          <div className={styles.plate}>
+            <div className={styles.coverSlot}>
+              <BookCover
+                url={isCoverLocked ? null : viewingBook.cover_image_url}
+                title={title}
+                author={author}
+                locked={isCoverLocked}
+                coverClassName={styles.plateCover}
+              />
+            </div>
+            <div className={styles.folio}>
+              {viewingBook.category ? <span>{viewingBook.category}</span> : null}
+              {viewingBook.format ? <span>{viewingBook.format}</span> : null}
+            </div>
+          </div>
+          <section className={styles.info}>
+            <div className={`${styles.micro} ${styles.accent}`}>{getOwnershipStatus(viewingBook)}</div>
+            <h2 id={titleId} className={styles.title}>
+              {title}
+            </h2>
+            {byline ? <p className={styles.byline}>{byline}</p> : null}
+            <div className={styles.tabbar}>
+              <button
+                type="button"
+                onClick={() => setActiveTab('info')}
+                className={activeTab === 'info' ? `${styles.tab} ${styles.tabOn}` : styles.tab}
+                aria-pressed={activeTab === 'info'}
+              >
+                도서 정보
+              </button>
+              <button
+                type="button"
+                onClick={() => setActiveTab('highlight')}
+                className={activeTab === 'highlight' ? `${styles.tab} ${styles.tabOn}` : styles.tab}
+                aria-pressed={activeTab === 'highlight'}
+              >
+                하이라이트{showHighlightCount ? ` ${highlights.length}` : ''}
+              </button>
+              {hasHighlights ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    onClose();
+                    router.push(`/books/highlights?bookId=${viewingBook.id}`);
+                  }}
+                  className={`${styles.iconBtn} ${styles.tabLink}`}
+                  aria-label="하이라이트 화면에서 이 도서 보기"
+                  title="하이라이트 화면에서 이 도서 보기"
+                >
+                  <BookMarked className="size-4" strokeWidth={1.8} />
+                </button>
+              ) : null}
+            </div>
+            {activeTab === 'info' ? (
+              <BookDetailInfoTab
+                viewingBook={viewingBook}
+                isAuthenticated={isAuthenticated}
+                canChangeStatus={canChangeStatus}
+                statusChoice={statusChoice}
+                confirmingFinish={confirmingFinish}
+                isSavingStatus={isSavingStatus}
+                currentPageInput={currentPageInput}
+                isSavingCurrentPage={isSavingCurrentPage}
+                onStatusChange={(status) => {
+                  void handleStatusChange(status);
+                }}
+                onConfirmFinish={() => {
+                  void handleConfirmFinish();
+                }}
+                onCancelFinish={handleCancelFinish}
+                onCurrentPageChange={setCurrentPageInput}
+                onCurrentPageBlur={handleSaveCurrentPage}
+                onCurrentPageKeyDown={handleCurrentPageKeyDown}
+              />
+            ) : (
+              <BookDetailHighlightTab
+                isAuthenticated={isAuthenticated}
+                isHighlightsLoading={isHighlightsLoading}
+                sortedHighlights={sortedHighlights}
+                highlightContent={highlightContent}
+                highlightTagInput={highlightTagInput}
+                highlightTags={highlightTags}
+                isSubmittingHighlight={isSubmittingHighlight}
+                inlineEditingId={inlineEditingId}
+                inlineEditingContent={inlineEditingContent}
+                inlineEditingTagInput={inlineEditingTagInput}
+                inlineEditingTags={inlineEditingTags}
+                isSavingInlineEdit={isSavingInlineEdit}
+                onHighlightContentChange={setHighlightContent}
+                onHighlightTagInputChange={setHighlightTagInput}
+                onTagKeyDown={handleTagKeyDown}
+                onCommitPendingTags={commitPendingTags}
+                onRemoveTag={handleRemoveTag}
+                onSaveHighlight={handleSaveHighlight}
+                onInlineContentChange={setInlineEditingContent}
+                onInlineTagInputChange={setInlineEditingTagInput}
+                onInlineTagKeyDown={handleInlineTagKeyDown}
+                onCommitInlinePendingTags={commitInlinePendingTags}
+                onRemoveInlineTag={handleRemoveInlineTag}
+                onBeginInlineEdit={beginInlineEdit}
+                onCancelInlineEdit={resetInlineEdit}
+                onSaveInlineEdit={handleSaveInlineEdit}
+                onDeleteHighlight={handleDeleteHighlight}
+              />
+            )}
+          </section>
+        </div>
       </div>
     </div>
   );

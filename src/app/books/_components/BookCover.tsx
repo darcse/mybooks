@@ -10,26 +10,33 @@ interface BookCoverProps {
   title: string;
   author: string;
   locked: boolean;
+  coverClassName?: string;
 }
 
-export function BookCover({ url, title, author, locked }: BookCoverProps) {
+function withClass(base: string, extra?: string) {
+  return extra ? `${base} ${extra}` : base;
+}
+
+export function BookCover({ url, title, author, locked, coverClassName }: BookCoverProps) {
   if (locked) {
     return (
-      <span className={`${styles.cover} ${styles.coverFixed}`} aria-hidden>
+      <span className={withClass(`${styles.cover} ${styles.coverFixed}`, coverClassName)} aria-hidden>
         <span className={styles.coverAdult}>19</span>
       </span>
     );
   }
-  return <BookCoverImage key={url ?? ''} url={url} title={title} author={author} />;
+  return (
+    <BookCoverImage key={url ?? ''} url={url} title={title} author={author} coverClassName={coverClassName} />
+  );
 }
 
-function BookCoverImage({ url, title, author }: Omit<BookCoverProps, 'locked'>) {
+function BookCoverImage({ url, title, author, coverClassName }: Omit<BookCoverProps, 'locked'>) {
   const { src, imgRef, onLoad, onError } = useCoverCandidates(url);
   const [ratio, setRatio] = useState<number | null>(null);
 
   if (!src) {
     return (
-      <span className={`${styles.cover} ${styles.coverFixed}`} aria-hidden>
+      <span className={withClass(`${styles.cover} ${styles.coverFixed}`, coverClassName)} aria-hidden>
         <span className={styles.coverFallback}>
           <span className={styles.coverFallbackTitle}>{title}</span>
           {author ? <span className={styles.coverFallbackAuthor}>{author}</span> : null}
@@ -40,7 +47,7 @@ function BookCoverImage({ url, title, author }: Omit<BookCoverProps, 'locked'>) 
   return (
     <span className={styles.coverFrame}>
       <span
-        className={ratio ? `${styles.cover} ${styles.coverSized}` : styles.cover}
+        className={withClass(ratio ? `${styles.cover} ${styles.coverSized}` : styles.cover, coverClassName)}
         style={ratio ? ({ '--ratio': ratio } as CSSProperties) : undefined}
       >
         <img
