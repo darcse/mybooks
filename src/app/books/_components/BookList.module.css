@@ -33,6 +33,7 @@
 
 .heading sup {
   display: inline-block;
+  top: 0;
   margin: 0.12em 0 0 0.3em;
   font-size: 0.47em;
   letter-spacing: -0.045em;
