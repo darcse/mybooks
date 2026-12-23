@@ -1,8 +1,9 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { BarChart2, BookOpen, Sparkles } from 'lucide-react';
+import { Highlighter, Plus, X } from 'lucide-react';
 import { toast } from 'sonner';
 import { BOOK_SEARCH_DISPLAY } from '@/lib/yes24';
 import { createClient } from '@/lib/supabase/client';
@@ -19,13 +20,25 @@ import type { ExternalBookItem, Book, SelectedBook } from '../types';
 import { getOwnershipStatus } from '../utils';
 import { BookDetailModal } from './BookDetailModal';
 import { BookForm } from './BookForm';
-import { BookList } from './BookList';
+import { BookList, type BookListView } from './BookList';
 import { BookRecommendModal, type BookRecommendPayload } from './BookRecommendModal';
-import { RegisterPanelToggle } from '@/components/RegisterPanelToggle';
 import { BookSearchSection } from './BookSearchSection';
 import { ReadingStatsModal } from './ReadingStatsModal';
+import styles from './BookList.module.css';
 
 type SortOrder = 'created_desc' | 'purchase_desc' | 'purchase_asc' | 'publish_desc' | 'publish_asc';
+
+const VIEW_STORAGE_KEY = 'mybooks:books-view';
+
+function readStoredView(): BookListView {
+  try {
+    return window.localStorage.getItem(VIEW_STORAGE_KEY) === 'list' ? 'list' : 'grid';
+  } catch {
+    return 'grid';
+  }
+}
+
+const subscribeStoredView = () => () => {};
 
 const inputBaseClass =
   'h-[42px] rounded-md border border-hairline bg-surface-elevated px-3 text-sm text-ink outline-none focus:border-[var(--hairline-strong)]';
@@ -117,21 +130,44 @@ export function BooksLibraryContent() {
   const [listFormatFilter, setListFormatFilter] = useState('전체');
   const [listStatusFilter, setListStatusFilter] = useState('전체');
   const [listSortOrder, setListSortOrder] = useState<SortOrder>('purchase_desc');
-  const [itemsPerPage] = useState(30);
+  const [itemsPerPage] = useState(40);
   const [listCurrentPage, setListCurrentPage] = useState(1);
+  const [loadError, setLoadError] = useState(false);
+  const storedView = useSyncExternalStore(subscribeStoredView, readStoredView, () => 'grid' as const);
+  const [chosenView, setChosenView] = useState<BookListView | null>(null);
+  const listView = chosenView ?? storedView;
 
   const consumedViewIdRef = useRef<string | null>(null);
 
+  const handleViewChange = (next: BookListView) => {
+    setChosenView(next);
+    try {
+      window.localStorage.setItem(VIEW_STORAGE_KEY, next);
+    } catch {}
+  };
+
+  const resetListFilters = () => {
+    setListSearchQuery('');
+    setListCategoryFilter('전체');
+    setListOwnershipFilter('보유중');
+    setListFormatFilter('전체');
+    setListStatusFilter('전체');
+  };
+
   const fetchLibrary = useCallback(async () => {
     setIsLoading(true);
+    setLoadError(false);
     try {
       const client = createClient();
       const { data, error } = await client.from('books').select('*').order('created_at', { ascending: false });
       if (error) {
+        setLoadError(true);
         toast.error('목록을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.');
         return;
       }
       setLibrary((data as Book[]) || []);
+    } catch {
+      setLoadError(true);
     } finally {
       setIsLoading(false);
     }
@@ -459,20 +495,27 @@ export function BooksLibraryContent() {
   const paginatedLibrary = sortedLibrary.slice(listStartIndex, listStartIndex + itemsPerPage);
 
   return (
-    <div className="mx-auto max-w-[1240px] px-4 pb-16 pt-8 sm:px-6">
-      <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
-        <h1 className="flex items-center gap-2 text-2xl font-medium text-ink">
-          <BookOpen className="size-7 shrink-0 text-mute" strokeWidth={1.5} />
-          Books
-        </h1>
+    <div className={styles.page}>
+      <div className={styles.heading}>
+        <div>
+          <p className={styles.micro}>Books / Collection</p>
+          <h1>
+            소장 목록
+            {!isLoading && !loadError ? (
+              <sup>
+                {totalFilteredCount}
+                <span className="sr-only">권</span>
+              </sup>
+            ) : null}
+          </h1>
+        </div>
         {isAuthenticated && (
-          <div className="flex shrink-0 flex-wrap items-center gap-2">
-            <button
-              type="button"
-              onClick={() => setStatsModalOpen(true)}
-              className="inline-flex items-center gap-2 rounded-md border border-hairline bg-surface-elevated px-4 py-2 text-sm font-medium text-body hover:text-ink"
-            >
-              <BarChart2 className="size-4" strokeWidth={1.5} />
+          <div className={styles.actions}>
+            <Link href="/books/highlights" className={styles.btn}>
+              <Highlighter size={16} strokeWidth={1.6} aria-hidden />
+              하이라이트
+            </Link>
+            <button type="button" onClick={() => setStatsModalOpen(true)} className={styles.btn}>
               독서 기록
             </button>
             <button
@@ -521,19 +564,16 @@ export function BooksLibraryContent() {
                   setRecommendLoading(false);
                 }
               }}
-              className="inline-flex items-center gap-2 rounded-md border border-hairline bg-surface-elevated px-4 py-2 text-sm font-medium text-body hover:text-ink disabled:pointer-events-none disabled:opacity-50"
+              className={styles.btn}
             >
-              {recommendLoading ? (
-                <span className="inline-block size-4 shrink-0 animate-spin rounded-full border-2 border-hairline border-t-ink" />
-              ) : (
-                <Sparkles className="size-4" strokeWidth={1.5} />
-              )}
+              {recommendLoading ? <span className={styles.spinner} aria-hidden /> : null}
               AI 추천
             </button>
-            <RegisterPanelToggle
-              open={registerPanelOpen}
-              openLabel="도서 등록"
-              onToggle={() => {
+            <button
+              type="button"
+              className={`${styles.btn} ${styles.primary}`}
+              aria-expanded={registerPanelOpen}
+              onClick={() => {
                 if (registerPanelOpen) {
                   handleClearSearch();
                   setRegisterPanelOpen(false);
@@ -541,7 +581,14 @@ export function BooksLibraryContent() {
                   setRegisterPanelOpen(true);
                 }
               }}
-            />
+            >
+              {registerPanelOpen ? (
+                <X size={16} strokeWidth={1.8} aria-hidden />
+              ) : (
+                <Plus size={16} strokeWidth={1.8} aria-hidden />
+              )}
+              {registerPanelOpen ? '등록 닫기' : '도서 등록'}
+            </button>
           </div>
         )}
       </div>
@@ -646,7 +693,11 @@ export function BooksLibraryContent() {
           listTotalPages={listTotalPages}
           isAuthenticated={isAuthenticated}
           libraryEmpty={library.length === 0}
-          showHighlightsLink={isAuthenticated === true}
+          loadError={loadError}
+          onRetry={fetchLibrary}
+          onResetFilters={resetListFilters}
+          view={listView}
+          onViewChange={handleViewChange}
           onItemClick={(book) => {
             if (book.is_adult && !isAuthenticated) {
               toast.error('로그인 후 열람 가능한 도서입니다.');

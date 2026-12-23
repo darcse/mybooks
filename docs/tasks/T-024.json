@@ -1,0 +1,23 @@
+{
+  "id": "T-024",
+  "reason": "rework",
+  "origin": "T-023 화면 확인에서 발견, JW 요청(2026-12-22)",
+  "review": "none",
+  "feature_id": "UX-012",
+  "goal": "폭 360px 홈에서 생기는 2px 가로 넘침을 없앤다.",
+  "context": "움직이는 모빌 무대(T-022)에서 생긴다. 740px 이하 .stageMobile에 overflow-x: clip을 넣는다. 플래너 직접 수정(스타일 1줄).",
+  "scope": {
+    "in": [
+      "src/app/_components/MovingLibrary.module.css"
+    ],
+    "out": [
+      "그 밖의 파일"
+    ]
+  },
+  "done": [
+    "360px에서 문서 가로 폭이 360px이다",
+    "npx tsc --noEmit, npm run lint 통과"
+  ],
+  "status": "done",
+  "result": "740px 이하 .stageMobile에 overflow-x: clip 추가(1줄). tsc 통과, lint 0 errors(기존 경고 17). 에고 라이트 360px에서 12초간 1초 간격 측정, scrollWidth 360 유지. build:check는 CSS 1줄이라 생략."
+}

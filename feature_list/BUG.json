@@ -191,5 +191,31 @@
     "cause": "impl-error",
     "found_via": "agent-result",
     "passes": false
+  },
+  {
+    "id": "BUG-015",
+    "category": "bug",
+    "title": "?edit= 링크로 비로그인 상태에서 수정 폼이 열림",
+    "description": "로그인 확인 없이 수정 폼이 열려 성인 도서의 표지 주소까지 보인다. 저장·삭제는 서버에서 막힌다.",
+    "steps": [
+      "비로그인 상태에서 /books?edit={id}로 들어가면 폼이 열리지 않고 로그인 안내가 나오는지 확인",
+      "로그인 상태에서 같은 주소로 들어가면 수정 폼이 열리는지 확인"
+    ],
+    "cause": "impl-error",
+    "found_via": "agent-result",
+    "passes": false
+  },
+  {
+    "id": "BUG-016",
+    "category": "bug",
+    "title": "마지막 페이지의 책이 없어지면 빈 목록이 보임",
+    "description": "마지막 페이지에 한 권 남았을 때 그 책을 삭제하거나 상태를 바꿔 필터에서 빠지면 현재 페이지가 전체 페이지 수를 넘어 빈 화면이 되고, 전체가 한 페이지면 이전 버튼도 사라진다.",
+    "steps": [
+      "마지막 페이지에 한 권만 있을 때 그 책이 필터에서 빠지면 앞 페이지가 보이는지 확인",
+      "가운데 페이지에서 책의 상태를 바꿔도 현재 페이지가 유지되는지 확인"
+    ],
+    "cause": "impl-error",
+    "found_via": "agent-result",
+    "passes": false
   }
 ]
