@@ -1,0 +1,29 @@
+{
+  "id": "T-028",
+  "reason": "bug",
+  "origin": "codex 검수 T-027(D-022), JW 승인(2026-12-23)",
+  "review": "codex",
+  "feature_id": "BUG-017",
+  "goal": "상세에서 쪽수나 상태를 저장하는 중에 수정을 눌러도 폼이 새 값으로 열리고, 늦게 온 저장 응답이 닫힌 상세를 다시 열지 않게 한다.",
+  "context": "쪽수 입력은 blur 때 저장한다. 수정 버튼을 누르면 blur 저장이 시작된 직후 onEdit이 실행돼 저장 전 viewingBook으로 폼이 채워진다. 상태 저장 중에도 같다. 수정: 모달이 수정 요청을 기억했다가 두 저장이 끝난 렌더의 onEdit을 부른다(이전 렌더의 onEdit은 옛 viewingBook을 쥐고 있어 await 뒤에 부르면 안 된다). BooksLibraryContent와 MonthlyTimeline의 onBookUpdated는 닫힌 뒤에도 setViewingBook을 불러 상세를 다시 열므로 같은 책이 열려 있을 때만 바꾼다. BookHighlightsPageContent는 id로 책을 찾아 다시 열리지 않는다. 저장에 실패하면 기존 오류 안내가 나오고 폼은 DB에 남은 이전 값으로 열린다. 플래너 직접 수정. 아카이브 관련 기록 없음.",
+  "scope": {
+    "in": [
+      "src/app/books/_components/BookDetailModal.tsx",
+      "src/app/books/_components/BooksLibraryContent.tsx",
+      "src/app/archive/[year]/[month]/_components/MonthlyTimeline.tsx"
+    ],
+    "out": [
+      "BUG-018(첫 조회 중 하이라이트 저장)",
+      "서버 액션·DB",
+      "만화·포토북 상세"
+    ]
+  },
+  "done": [
+    "쪽수나 상태를 바꾸고 바로 수정을 누르면 저장이 끝난 뒤 새 값으로 폼이 열린다",
+    "저장 중이 아니면 지금처럼 바로 열린다",
+    "저장 중에 닫아도 상세가 다시 열리지 않고 목록에는 새 값이 반영된다",
+    "npx tsc --noEmit, npm run lint 통과"
+  ],
+  "status": "done",
+  "result": "[변경 요약] BookDetailModal.tsx: 수정 버튼은 요청한 책 id만 기억하고, 쪽수·상태 저장이 모두 끝난 렌더의 effect에서 onEdit을 부른다. 요청이 대기 중이면 버튼에 aria-busy를 주고 삭제를 막는다. BooksLibraryContent.tsx·MonthlyTimeline.tsx: 저장 응답은 같은 책의 상세가 열려 있을 때만 상세에 반영한다. 도서 목록의 library 갱신은 그대로다.\n[건너뛴 항목] 없음.\n[검증] npx tsc --noEmit 통과, npm run lint 0 errors(기존 경고 15). 구조 변경이 아니라 build:check는 생략.\n[git diff --stat] BookDetailModal.tsx, BooksLibraryContent.tsx, MonthlyTimeline.tsx 3개 파일.\n[플래너 최종 검수]\n검수: 지적 3 / 반영 2 / 반박 0 (보류 1, D-024)\n- 반영: 삭제가 진행 중이어도 예약된 수정 폼이 열림 → 대기 중 삭제 비활성화(BookDetailModal.tsx)\n- 반영: 아카이브에서 책이 바뀌면 다른 책의 수정이 열림 → 요청을 책 id로 기억(BookDetailModal.tsx)\n[약한 부분·확인하지 못한 것] 브라우저에서 steps를 확인하지 않았다. 저장 응답 전에 상세를 닫고 같은 책을 다시 열어 수정하면 이전 값이 들어가는 틈이 남아 있다(D-024)."
+}
