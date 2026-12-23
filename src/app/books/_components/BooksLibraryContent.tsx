@@ -207,11 +207,15 @@ export function BooksLibraryContent() {
     const editId = searchParams.get('edit');
     if (!editId || library.length === 0 || selectedBook || consumedEditId === editId) return;
     const book = library.find((b) => String(b.id) === String(editId));
-    if (!book) return;
+    if (!book || isAuthenticated === null) return;
     setConsumedEditId(editId);
+    if (!isAuthenticated) {
+      toast.error('로그인이 필요합니다.');
+      return;
+    }
     setSelectedBook(book);
     setFormData(bookToFormData(book));
-  }, [library, searchParams, selectedBook, consumedEditId]);
+  }, [library, searchParams, selectedBook, consumedEditId, isAuthenticated]);
 
   useEffect(() => {
     const category = searchParams.get('category');
@@ -491,7 +495,8 @@ export function BooksLibraryContent() {
 
   const totalFilteredCount = sortedLibrary.length;
   const listTotalPages = Math.ceil(totalFilteredCount / itemsPerPage) || 1;
-  const listStartIndex = (listCurrentPage - 1) * itemsPerPage;
+  const visiblePage = Math.min(listCurrentPage, listTotalPages);
+  const listStartIndex = (visiblePage - 1) * itemsPerPage;
   const paginatedLibrary = sortedLibrary.slice(listStartIndex, listStartIndex + itemsPerPage);
 
   return (
@@ -687,7 +692,7 @@ export function BooksLibraryContent() {
           setListStatusFilter={setListStatusFilter}
           listSortOrder={listSortOrder}
           setListSortOrder={(v) => setListSortOrder(v as SortOrder)}
-          listCurrentPage={listCurrentPage}
+          listCurrentPage={visiblePage}
           setListCurrentPage={setListCurrentPage}
           totalFilteredCount={totalFilteredCount}
           listTotalPages={listTotalPages}
