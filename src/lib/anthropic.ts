@@ -60,8 +60,8 @@ export async function generateHighlightExplanation(
   try {
     const message = await withRetry(() =>
       anthropic.messages.create({
-        model: 'claude-sonnet-5',
-        max_tokens: 1024,
+        model: 'claude-sonnet-5-6',
+        max_tokens: 4096,
         system: HIGHLIGHT_EXPLANATION_SYSTEM,
         messages: [{ role: 'user', content: userMessage }],
       }),

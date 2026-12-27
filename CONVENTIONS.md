@@ -13,8 +13,8 @@
 - Database: Supabase (Auth + PostgreSQL + RLS) — 형제 앱 myaudio와 동일 인스턴스 공유
 - Deployment: Vercel
 - AI:
-  - Claude (`claude-sonnet-5`, `lib/anthropic.ts`) — 하이라이트 AI 해설 (`/api/highlight-explanation`)
-  - Gemini (`gemini-3.5-flash-lite`, `lib/gemini.ts`) — 도서 추천, 연도별 독서 통계 코멘트, 월간 리뷰 코멘트
+  - Claude (`claude-sonnet-5-6`, `lib/anthropic.ts`) — 하이라이트 AI 해설 (`/api/highlight-explanation`)
+  - Gemini (`gemini-3.8-flash`, `lib/gemini.ts`) — 도서 추천, 연도별 독서 통계 코멘트, 월간 리뷰 코멘트
 - External API: YES24 Open API (도서 검색·상세, 서버 전용 키 `YES24_API_KEY`)
 - Font: Pretendard (npm `pretendard` 패키지, 구글 폰트 미사용)
 - dev 런처: Tauri 웹뷰(macOS). JW가 띄우며 에이전트는 실행·종료하지 않는다
